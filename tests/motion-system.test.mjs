@@ -34,8 +34,10 @@ test("exports the complete Phase 9 motion kit", () => {
 test("major navigation is guarded and uses native view transitions", () => {
   assert.match(gameState, /transitionLock/);
   assert.match(gameState, /startViewTransition/);
+  assert.match(gameState, /dataset\.stageTransition = "exiting"/);
   assert.match(styles, /::view-transition-old\(mission-screen\)/);
   assert.match(styles, /::view-transition-new\(mission-screen\)/);
+  assert.match(styles, /data-stage-transition="exiting"/);
 });
 
 test("motion stays finite and transform-friendly", () => {

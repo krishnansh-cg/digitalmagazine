@@ -901,12 +901,25 @@ export function GameProvider({ children }: { children: ReactNode }) {
       };
     };
 
-    if (reducedMotion || !transitionDocument.startViewTransition) {
+    if (reducedMotion) {
       reducerDispatch(action);
       return;
     }
 
     transitionLock.current = true;
+
+    if (!transitionDocument.startViewTransition) {
+      document.documentElement.dataset.stageTransition = "exiting";
+      window.setTimeout(() => {
+        flushSync(() => reducerDispatch(action));
+        delete document.documentElement.dataset.stageTransition;
+        window.setTimeout(() => {
+          transitionLock.current = false;
+        }, 360);
+      }, 140);
+      return;
+    }
+
     document.documentElement.dataset.viewTransition = "active";
     const transition = transitionDocument.startViewTransition(() => {
       flushSync(() => reducerDispatch(action));

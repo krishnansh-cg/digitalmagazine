@@ -303,6 +303,10 @@ html[data-view-transition="active"] .screen-transition {
   animation: none;
 }
 
+html[data-stage-transition="exiting"] .screen-frame {
+  animation: stageFadeOut 140ms ease-in both;
+}
+
 .fade-swap {
   min-width: 0;
   animation: fadeSwapIn var(--motion-panel) var(--motion-ease) both;
