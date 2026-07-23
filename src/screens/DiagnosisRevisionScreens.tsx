@@ -218,12 +218,14 @@ export function FixScreen() {
   const layoutBefore =
     LAYOUTS.find((layout) => layout.id === state.layout)?.label ??
     "Current layout";
-  const before =
+  const authoredBefore =
     problem === "words"
       ? safeBefore
       : problem === "example"
         ? exampleBefore
         : layoutBefore;
+  const before =
+    state.revisionRound === 2 ? state.afterState : authoredBefore;
   const layoutAfter = [
     LAYOUTS.find((layout) => layout.id === state.revisionTemplate)?.label,
     POSITION_OPTIONS.find(
@@ -237,7 +239,7 @@ export function FixScreen() {
   const concreteWords =
     problem !== "words" ||
     /\b(do not|stop|tell|show|change|ask|leave|close|stay)\b/i.test(after);
-  const ready =
+  const validChoice =
     problem === "layout"
       ? Boolean(
           state.revisionTemplate &&
@@ -245,6 +247,8 @@ export function FixScreen() {
             state.revisionPanelSize,
         )
       : after.length >= 6 && concreteWords;
+  const ready =
+    validChoice && (state.revisionRound === 1 || after !== before);
 
   const confirm = () => {
     if (!ready) return;
@@ -258,9 +262,13 @@ export function FixScreen() {
 
   return (
     <StageFrame
-      eyebrow="Revision round"
-      title="Fix one part."
-      instruction={revisionInstruction(problem)}
+      eyebrow={state.revisionRound === 2 ? "Guided retry" : "Revision round"}
+      title={state.revisionRound === 2 ? "Try one more fix." : "Fix one part."}
+      instruction={
+        state.revisionRound === 2
+          ? "Stay in the same area."
+          : revisionInstruction(problem)
+      }
       className={`targeted-fix-screen fix-${problem}`}
       footer={
         <PrimaryButton disabled={!ready} onClick={confirm}>

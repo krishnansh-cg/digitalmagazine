@@ -32,6 +32,10 @@ export type ReaderEvidenceCard = {
 export type RetestResult = {
   response: string;
   wasCorrect: boolean;
+  confidence: RetestConfidence;
+  reason: string;
+  attempt: number;
+  improved: boolean;
 } | null;
 
 export type LayoutConsequence = "" | "clear" | "small" | "scroll";
@@ -46,6 +50,27 @@ export type ReaderProblem =
 export type RevisionArea = "" | "words" | "example" | "layout";
 export type RevisionPanelPosition = "" | "side" | "top";
 export type RevisionPanelSize = "" | "large" | "extra-large";
+export type RetestPhase =
+  | "handoff"
+  | "magazine"
+  | "challenge"
+  | "feedback"
+  | "result";
+export type RetestConfidence = "" | "sure" | "maybe" | "unsure";
+export type ReflectionPhase = "sentence" | "skill";
+export type RetestAttempt = {
+  response: string;
+  wasCorrect: boolean;
+  confidence: RetestConfidence;
+  reason: string;
+  attempt: number;
+  improved: boolean;
+};
+export type RevisionAttempt = {
+  area: Exclude<RevisionArea, "">;
+  before: string;
+  after: string;
+};
 
 export type GameState = {
   currentStage: StageId;
@@ -85,9 +110,22 @@ export type GameState = {
   revisionTemplate: string;
   revisionPanelPosition: RevisionPanelPosition;
   revisionPanelSize: RevisionPanelSize;
+  revisionRound: 1 | 2;
+  revisionHistory: RevisionAttempt[];
   beforeState: string;
   afterState: string;
+  retestPhase: RetestPhase;
+  retestResponse: string;
+  retestConfidence: RetestConfidence;
+  retestReason: string;
+  retestAttempts: RetestAttempt[];
   retestResult: RetestResult;
+  reflectionPhase: ReflectionPhase;
+  reflectionChanged: RevisionArea;
+  reflectionBecause: RevisionArea;
+  reflectionAfter: RevisionArea;
+  reflectionSentence: string;
+  reflectionCustom: string;
   reflection: string;
   coSignState: boolean[];
   finalTier: string;

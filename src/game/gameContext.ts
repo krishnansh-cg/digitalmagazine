@@ -9,6 +9,7 @@ import type { StageId } from "@/src/config/stages";
 import type {
   GameState,
   ReaderPhase,
+  RetestConfidence,
   RevisionArea,
 } from "@/src/game/types";
 
@@ -41,7 +42,14 @@ export type GameAction =
       before: string;
       after: string;
     }
-  | { type: "RECORD_RETEST"; response: string; wasCorrect: boolean }
+  | { type: "START_SECOND_REVISION" }
+  | {
+      type: "RECORD_RETEST";
+      response: string;
+      wasCorrect: boolean;
+      confidence: RetestConfidence;
+      reason: string;
+    }
   | { type: "TOGGLE_COSIGN"; index: number }
   | { type: "FINALIZE" }
   | { type: "HYDRATE"; state: GameState }

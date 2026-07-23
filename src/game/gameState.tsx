@@ -26,13 +26,22 @@ import {
   buildReaderEvidence,
   getStrongestEvidenceIndex,
 } from "@/src/game/readerEvidence";
+import {
+  calculateFinalTier,
+  isRetestImproved,
+} from "@/src/game/completion";
 import type {
   GameState,
   LayoutConsequence,
   LayoutResponse,
   ReaderEase,
   ReaderPhase,
+  ReflectionPhase,
+  RetestAttempt,
+  RetestConfidence,
+  RetestPhase,
   RevisionArea,
+  RevisionAttempt,
   RevisionPanelPosition,
   RevisionPanelSize,
 } from "@/src/game/types";
@@ -84,9 +93,22 @@ const initialState: GameState = {
   revisionTemplate: "",
   revisionPanelPosition: "",
   revisionPanelSize: "",
+  revisionRound: 1,
+  revisionHistory: [],
   beforeState: "",
   afterState: "",
+  retestPhase: "handoff",
+  retestResponse: "",
+  retestConfidence: "",
+  retestReason: "",
+  retestAttempts: [],
   retestResult: null,
+  reflectionPhase: "sentence",
+  reflectionChanged: "",
+  reflectionBecause: "",
+  reflectionAfter: "",
+  reflectionSentence: "",
+  reflectionCustom: "",
   reflection: "",
   coSignState: [false, false, false, false],
   finalTier: "",
@@ -164,8 +186,25 @@ function gameReducer(state: GameState, action: GameAction): GameState {
             revisionTemplate: "",
             revisionPanelPosition: "",
             revisionPanelSize: "",
+            revisionRound: 1,
+            revisionHistory: [],
             beforeState: "",
             afterState: "",
+            retestPhase: "handoff",
+            retestResponse: "",
+            retestConfidence: "",
+            retestReason: "",
+            retestAttempts: [],
+            retestResult: null,
+            reflectionPhase: "sentence",
+            reflectionChanged: "",
+            reflectionBecause: "",
+            reflectionAfter: "",
+            reflectionSentence: "",
+            reflectionCustom: "",
+            reflection: "",
+            coSignState: [false, false, false, false],
+            finalTier: "",
           };
     case "SELECT_LAYOUT": {
       const layout = LAYOUTS.find((item) => item.id === action.layoutId);
@@ -200,8 +239,25 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         revisionTemplate: "",
         revisionPanelPosition: "",
         revisionPanelSize: "",
+        revisionRound: 1,
+        revisionHistory: [],
         beforeState: "",
         afterState: "",
+        retestPhase: "handoff",
+        retestResponse: "",
+        retestConfidence: "",
+        retestReason: "",
+        retestAttempts: [],
+        retestResult: null,
+        reflectionPhase: "sentence",
+        reflectionChanged: "",
+        reflectionBecause: "",
+        reflectionAfter: "",
+        reflectionSentence: "",
+        reflectionCustom: "",
+        reflection: "",
+        coSignState: [false, false, false, false],
+        finalTier: "",
         currentStage: "reader",
       };
     case "SET_READER_PHASE":
@@ -246,16 +302,59 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return {
         ...state,
         revisedArea: action.area,
-        beforeState: action.before,
+        revisionHistory: [
+          ...state.revisionHistory,
+          { area: action.area, before: action.before, after: action.after },
+        ],
+        beforeState:
+          state.revisionHistory.length === 0 ? action.before : state.beforeState,
         afterState: action.after,
+        retestPhase: "handoff",
+        retestResponse: "",
+        retestConfidence: "",
+        retestReason: "",
+        retestResult: null,
         currentStage: "retest",
       };
-    case "RECORD_RETEST":
+    case "START_SECOND_REVISION":
       return {
         ...state,
-        retestResult: { response: action.response, wasCorrect: action.wasCorrect },
-        currentStage: "reflect",
+        currentStage: "fix",
+        revisionRound: 2,
+        revisionOption: "",
+        revisionDraft:
+          state.revisedArea === "words" || state.revisedArea === "example"
+            ? state.afterState
+            : state.revisionDraft,
+        retestResponse: "",
+        retestConfidence: "",
+        retestReason: "",
+        retestResult: null,
       };
+    case "RECORD_RETEST": {
+      const attempt = state.retestAttempts.length + 1;
+      const improved = isRetestImproved({
+        evidence: state.readerEvidence,
+        wasCorrect: action.wasCorrect,
+        confidence: action.confidence,
+        reason: action.reason,
+        area: state.revisedArea,
+      });
+      const retestResult = {
+        response: action.response,
+        wasCorrect: action.wasCorrect,
+        confidence: action.confidence,
+        reason: action.reason,
+        attempt,
+        improved,
+      };
+      return {
+        ...state,
+        retestResult,
+        retestAttempts: [...state.retestAttempts, retestResult],
+        retestPhase: "result",
+      };
+    }
     case "TOGGLE_COSIGN":
       return {
         ...state,
@@ -264,12 +363,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ),
       };
     case "FINALIZE": {
-      const score =
-        (state.retestResult?.wasCorrect ? 2 : 0) +
-        (state.hintUse === 0 ? 1 : 0) +
-        (state.diagnosisAttempts.length <= 2 ? 1 : 0) +
-        (state.coSignState.every(Boolean) ? 1 : 0);
-      const finalTier = score >= 5 ? "Clarity Champions" : score >= 3 ? "Safety Editors" : "Brave Builders";
+      const finalTier = calculateFinalTier({
+        improved: Boolean(state.retestResult?.improved),
+        retestAttempts: state.retestAttempts.length,
+        diagnosisAttempts: state.diagnosisAttempts.length,
+        hintUse: state.hintUse,
+      });
       return { ...state, finalTier, currentStage: "complete" };
     }
     case "HYDRATE":
@@ -546,6 +645,146 @@ function loadState(): GameState {
     ].includes(parsed.revisionPanelSize ?? "")
       ? (parsed.revisionPanelSize as RevisionPanelSize)
       : "";
+    const revisionHistory: RevisionAttempt[] = Array.isArray(
+      parsed.revisionHistory,
+    )
+      ? parsed.revisionHistory
+          .filter(
+            (attempt): attempt is RevisionAttempt =>
+              Boolean(attempt) &&
+              ["words", "example", "layout"].includes(attempt.area) &&
+              typeof attempt.before === "string" &&
+              typeof attempt.after === "string",
+          )
+          .slice(0, 2)
+      : revisionArea &&
+          typeof parsed.beforeState === "string" &&
+          typeof parsed.afterState === "string"
+        ? [
+            {
+              area: revisionArea,
+              before: parsed.beforeState,
+              after: parsed.afterState,
+            },
+          ]
+        : [];
+    const revisionRound: 1 | 2 =
+      parsed.revisionRound === 2 || revisionHistory.length > 1 ? 2 : 1;
+    const retestPhase: RetestPhase = [
+      "handoff",
+      "magazine",
+      "challenge",
+      "feedback",
+      "result",
+    ].includes(parsed.retestPhase ?? "")
+      ? (parsed.retestPhase as RetestPhase)
+      : "handoff";
+    const retestConfidence: RetestConfidence = [
+      "sure",
+      "maybe",
+      "unsure",
+    ].includes(parsed.retestConfidence ?? "")
+      ? (parsed.retestConfidence as RetestConfidence)
+      : "";
+    const normalizeRetestAttempt = (
+      attempt: Partial<RetestAttempt> | null | undefined,
+      index: number,
+    ): RetestAttempt | null => {
+      if (!attempt || typeof attempt.response !== "string") return null;
+      const confidence: RetestConfidence = ["sure", "maybe", "unsure"].includes(
+        attempt.confidence ?? "",
+      )
+        ? (attempt.confidence as RetestConfidence)
+        : attempt.wasCorrect
+          ? "sure"
+          : "unsure";
+      const fallbackReason =
+        revisionArea === "words"
+          ? "clear-action"
+          : revisionArea === "example"
+            ? "new-example"
+            : revisionArea === "layout"
+              ? "found-step"
+              : "";
+      const reason =
+        typeof attempt.reason === "string" && attempt.reason
+          ? attempt.reason.slice(0, 40)
+          : fallbackReason;
+      const wasCorrect = Boolean(attempt.wasCorrect);
+      return {
+        response: attempt.response,
+        wasCorrect,
+        confidence,
+        reason,
+        attempt: index + 1,
+        improved:
+          typeof attempt.improved === "boolean"
+            ? attempt.improved
+            : isRetestImproved({
+                evidence: readerEvidence,
+                wasCorrect,
+                confidence,
+                reason,
+                area: revisionArea,
+              }),
+      };
+    };
+    const parsedRetestAttempts = Array.isArray(parsed.retestAttempts)
+      ? parsed.retestAttempts
+          .map((attempt, index) => normalizeRetestAttempt(attempt, index))
+          .filter((attempt): attempt is RetestAttempt => Boolean(attempt))
+          .slice(0, 2)
+      : [];
+    const legacyRetestResult = normalizeRetestAttempt(parsed.retestResult, 0);
+    const retestAttempts =
+      parsedRetestAttempts.length > 0
+        ? parsedRetestAttempts
+        : legacyRetestResult
+          ? [legacyRetestResult]
+          : [];
+    const retestResult =
+      retestAttempts.length > 0
+        ? retestAttempts[retestAttempts.length - 1]
+        : null;
+    const reflectionPhase: ReflectionPhase =
+      parsed.reflectionPhase === "skill" ? "skill" : "sentence";
+    const validReflectionArea = (value: unknown): RevisionArea =>
+      typeof value === "string" &&
+      ["words", "example", "layout"].includes(value)
+        ? (value as RevisionArea)
+        : "";
+    const reflectionChanged = validReflectionArea(parsed.reflectionChanged);
+    const reflectionBecause = validReflectionArea(parsed.reflectionBecause);
+    const reflectionAfter = validReflectionArea(parsed.reflectionAfter);
+    const reflectionSentence =
+      typeof parsed.reflectionSentence === "string"
+        ? parsed.reflectionSentence.slice(0, 180)
+        : "";
+    const reflectionCustom =
+      typeof parsed.reflectionCustom === "string"
+        ? parsed.reflectionCustom.slice(0, 60)
+        : "";
+    const legacyReflectionMap: Record<string, string> = {
+      test: "testing",
+      change: "testing",
+      team: "own",
+    };
+    const rawReflection =
+      typeof parsed.reflection === "string" ? parsed.reflection : "";
+    const reflection = ["clear-words", "placement", "testing", "own"].includes(
+      rawReflection,
+    )
+      ? rawReflection
+      : legacyReflectionMap[rawReflection] ?? "";
+    const legacyTierMap: Record<string, string> = {
+      "Clarity Champions": "Lead Editors",
+      "Safety Editors": "Staff Writers",
+      "Brave Builders": "Cub Reporters",
+    };
+    const finalTier =
+      typeof parsed.finalTier === "string"
+        ? legacyTierMap[parsed.finalTier] ?? parsed.finalTier
+        : "";
     const allConfirmed = teamMembers.every((member) => member.confirmed);
     const firstOpenMember = teamMembers.findIndex((member) => !member.confirmed);
     const restoredPhase =
@@ -589,6 +828,28 @@ function loadState(): GameState {
       revisionTemplate,
       revisionPanelPosition,
       revisionPanelSize,
+      revisionRound,
+      revisionHistory,
+      retestPhase,
+      retestResponse:
+        typeof parsed.retestResponse === "string"
+          ? parsed.retestResponse.slice(0, 64)
+          : "",
+      retestConfidence,
+      retestReason:
+        typeof parsed.retestReason === "string"
+          ? parsed.retestReason.slice(0, 40)
+          : "",
+      retestAttempts,
+      retestResult,
+      reflectionPhase,
+      reflectionChanged,
+      reflectionBecause,
+      reflectionAfter,
+      reflectionSentence,
+      reflectionCustom,
+      reflection,
+      finalTier,
       teamSetupIndex:
         typeof parsed.teamSetupIndex === "number"
           ? Math.min(Math.max(parsed.teamSetupIndex, 0), ROLES.length)
