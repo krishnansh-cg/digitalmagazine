@@ -299,6 +299,7 @@ function TeamNameStep() {
                 dispatch({ type: "SET_FIELD", field: "teamName", value: name });
                 dispatch({ type: "SET_FIELD", field: "teamNameMode", value: "preset" });
               }}
+              aria-pressed={state.teamName === name && state.teamNameMode === "preset"}
               data-testid={`team-name-option-${index}`}
             >
               <span aria-hidden="true">{["🔎", "🛡", "🌊"][index]}</span>
@@ -312,6 +313,7 @@ function TeamNameStep() {
               dispatch({ type: "SET_FIELD", field: "teamName", value: "" });
               dispatch({ type: "SET_FIELD", field: "teamNameMode", value: "custom" });
             }}
+            aria-pressed={state.teamNameMode === "custom"}
             data-testid="team-name-custom"
           >
             <span aria-hidden="true">✎</span>
@@ -344,7 +346,7 @@ function TeamNameStep() {
           disabled={!ready}
           onClick={() => dispatch({ type: "SET_FIELD", field: "teamSetupPhase", value: "ready" })}
         >
-          Meet the crew
+          Meet the team
         </PrimaryButton>
       </footer>
     </section>
@@ -386,7 +388,7 @@ function TeamReadyStep() {
       </div>
       <footer className="screen-footer">
         <PrimaryButton onClick={() => dispatch({ type: "NEXT_STAGE" })} icon="✦">
-          START THE MISSION
+          START MISSION
         </PrimaryButton>
       </footer>
     </section>

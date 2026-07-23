@@ -21,10 +21,10 @@ const READER_EASE: Array<{
 ];
 
 const READER_REASONS = [
-  { id: "easy-find", label: "The safe step was easy to find", icon: "👀" },
-  { id: "words-unclear", label: "The words did not say what to do", icon: "💬" },
-  { id: "example-different", label: "The new example felt different", icon: "🔄" },
-  { id: "hard-find", label: "The safe step was hard to find", icon: "🔎" },
+  { id: "easy-find", label: "Easy to find", icon: "👀" },
+  { id: "words-unclear", label: "Words did not tell us what to do", icon: "💬" },
+  { id: "example-different", label: "New story felt different", icon: "🔄" },
+  { id: "hard-find", label: "Hard to find", icon: "🔎" },
   { id: "own", label: "Our own reason", icon: "✎" },
 ];
 
@@ -147,15 +147,15 @@ export function ReaderLabScreen() {
   return (
     <ReaderScreenFrame
       eyebrow="Reader check"
-      title="Was the safe step easy to use?"
-      instruction="Pick one."
+      title="Was it easy?"
+      instruction="Could you use the safe step?"
       className="reader-feedback-screen"
       footer={
         <PrimaryButton
           disabled={!feedbackReady}
           onClick={() => dispatch({ type: "SUBMIT_READER" })}
         >
-          SEND READER NOTES
+          SEND NOTES
         </PrimaryButton>
       }
     >
@@ -172,16 +172,18 @@ export function ReaderLabScreen() {
                   value: option.id,
                 })
               }
+              aria-pressed={state.readerEase === option.id}
             >
               <span aria-hidden="true">{option.icon}</span>
               <b>{option.label}</b>
+              <i className="selection-mark" aria-hidden="true">✓</i>
             </button>
           ))}
         </div>
 
         {state.readerEase ? (
           <section className="reader-reason-panel">
-            <h2>What made it clear or unclear?</h2>
+            <h2>What was the clue?</h2>
             <div className="reader-reason-options">
               {READER_REASONS.map((reason) => {
                 const active =
@@ -202,9 +204,11 @@ export function ReaderLabScreen() {
                             : reason.id,
                       })
                     }
+                    aria-pressed={active}
                   >
                     <span aria-hidden="true">{reason.icon}</span>
                     {reason.label}
+                    <i className="selection-mark" aria-hidden="true">✓</i>
                   </button>
                 );
               })}
@@ -245,12 +249,12 @@ export function ReaderEvidenceScreen() {
   return (
     <ReaderScreenFrame
       eyebrow="Reader notes"
-      title="Pass it back."
-      instruction="Reader notes are ready."
+      title="Reader notes"
+      instruction="Pass the Chromebook back."
       className="reader-evidence-screen"
       footer={
         <PrimaryButton onClick={() => dispatch({ type: "NEXT_STAGE" })}>
-          BACK TO THE TEAM
+          BACK TO TEAM
         </PrimaryButton>
       }
     >

@@ -44,7 +44,7 @@ export function RetestScreen() {
     return (
       <LoopScreen
         eyebrow="Reader Mode"
-        title="Pass it to readers."
+        title="Pass to readers"
         instruction="A new reader will test the fix."
         footer={
           <PrimaryButton
@@ -146,7 +146,7 @@ export function RetestScreen() {
       <LoopScreen
         eyebrow="Reader check"
         title="How sure are you?"
-        instruction="Pick one short reason."
+        instruction="Pick one."
         footer={
           <PrimaryButton
             disabled={
@@ -163,7 +163,7 @@ export function RetestScreen() {
               })
             }
           >
-            CHECK THE FIX
+            TEST AGAIN
           </PrimaryButton>
         }
       >
@@ -213,7 +213,7 @@ export function RetestScreen() {
           <PrimaryButton
             onClick={() => dispatch({ type: "START_SECOND_REVISION" })}
           >
-            TRY ONE MORE FIX
+            TRY ONE MORE
           </PrimaryButton>
         ) : (
           <PrimaryButton onClick={() => dispatch({ type: "NEXT_STAGE" })}>
@@ -242,6 +242,7 @@ export function RetestScreen() {
 
 export function ReflectScreen() {
   const { state, dispatch } = useMission();
+  const [editingSentence, setEditingSentence] = useState(false);
   const generated = buildReflectionSentence(
     state.reflectionChanged,
     state.reflectionBecause,
@@ -268,7 +269,7 @@ export function ReflectScreen() {
             disabled={!skillReady}
             onClick={() => dispatch({ type: "NEXT_STAGE" })}
           >
-            TEAM CO-SIGN
+            TEAM SIGN
           </PrimaryButton>
         }
       >
@@ -309,8 +310,8 @@ export function ReflectScreen() {
   return (
     <LoopScreen
       eyebrow="Team reflection"
-      title="Build your team sentence."
-      instruction="Put the three parts together."
+      title="Build your sentence"
+      instruction="Pick three matching parts."
       footer={
         <PrimaryButton
           disabled={!partsMatch}
@@ -327,7 +328,7 @@ export function ReflectScreen() {
             });
           }}
         >
-          WHAT WE LEARNED
+          BIG IDEA
         </PrimaryButton>
       }
     >
@@ -356,21 +357,36 @@ export function ReflectScreen() {
             setReflectionPart(dispatch, "reflectionAfter", value)
           }
         />
-        <label className="reflection-edit">
+        <div className="reflection-sentence-card">
           <span>Our sentence</span>
-          <input
-            value={sentence}
-            maxLength={180}
-            onChange={(event) =>
-              dispatch({
-                type: "SET_FIELD",
-                field: "reflectionSentence",
-                value: event.target.value.slice(0, 180),
-              })
-            }
-            placeholder="Pick the three parts"
-          />
-        </label>
+          {editingSentence ? (
+            <input
+              aria-label="Edit our sentence"
+              value={sentence}
+              maxLength={120}
+              onChange={(event) =>
+                dispatch({
+                  type: "SET_FIELD",
+                  field: "reflectionSentence",
+                  value: event.target.value.slice(0, 120),
+                })
+              }
+              autoFocus
+            />
+          ) : (
+            <p aria-live="polite">{sentence || "Pick three parts."}</p>
+          )}
+          {partsMatch ? (
+            <button
+              type="button"
+              className="sentence-edit-button"
+              onClick={() => setEditingSentence((editing) => !editing)}
+              aria-expanded={editingSentence}
+            >
+              {editingSentence ? "Done" : "Edit"}
+            </button>
+          ) : null}
+        </div>
         {!partsMatch &&
         state.reflectionChanged &&
         state.reflectionBecause &&
@@ -394,7 +410,7 @@ export function CoSignScreen() {
   return (
     <LoopScreen
       eyebrow="Final team check"
-      title="Co-sign your work."
+      title="Team check"
       instruction="Each teammate taps their picture."
       footer={
         <PrimaryButton
@@ -415,6 +431,7 @@ export function CoSignScreen() {
               key={member.role}
               className={state.coSignState[index] ? "signed" : ""}
               onClick={() => dispatch({ type: "TOGGLE_COSIGN", index })}
+              aria-pressed={state.coSignState[index]}
               data-testid={`cosign-${index}`}
             >
               <MemberAvatar member={member} size="small" />
@@ -467,7 +484,7 @@ export function CompleteScreen() {
           type="button"
           onClick={() => setView("summary")}
         >
-          BACK TO SUMMARY
+          BACK
         </button>
       </section>
     );
@@ -500,7 +517,7 @@ export function CompleteScreen() {
           type="button"
           onClick={() => setView("summary")}
         >
-          BACK TO SUMMARY
+          BACK
         </button>
       </section>
     );
@@ -563,17 +580,17 @@ export function CompleteScreen() {
           type="button"
           onClick={() => setView("magazine")}
         >
-          VIEW OUR MAGAZINE
+          VIEW MAGAZINE
         </button>
         <button
           className="secondary-button"
           type="button"
           onClick={() => setView("compare")}
         >
-          SEE BEFORE AND AFTER
+          COMPARE CHANGES
         </button>
         <PrimaryButton onClick={() => dispatch({ type: "RESET" })}>
-          START A NEW TEAM
+          NEW TEAM
         </PrimaryButton>
       </div>
     </section>
@@ -675,6 +692,7 @@ function ReflectionRow({
             key={choice.id}
             className={value === choice.id ? "is-selected" : ""}
             onClick={() => onChange(choice.id as RevisionArea)}
+            aria-pressed={value === choice.id}
           >
             <span aria-hidden="true">{choice.icon}</span>
             {choice.label}

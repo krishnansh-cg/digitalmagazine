@@ -6,6 +6,7 @@ import type {
   HTMLAttributes,
   ReactNode,
 } from "react";
+import { useEffect, useRef } from "react";
 
 export const MOTION_TIMING = {
   button: 150,
@@ -22,8 +23,19 @@ export function ScreenTransition({
   stage: string;
   children: ReactNode;
 }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    focusNewHeading(containerRef.current);
+  }, [stage]);
+
   return (
-    <div className="screen-transition" data-stage={stage} key={stage}>
+    <div
+      className="screen-transition"
+      data-stage={stage}
+      key={stage}
+      ref={containerRef}
+    >
       {children}
     </div>
   );
@@ -38,8 +50,14 @@ export function FadeSwap({
   children: ReactNode;
   className?: string;
 }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    focusNewHeading(containerRef.current);
+  }, [swapKey]);
+
   return (
-    <div className={`fade-swap ${className}`} key={swapKey}>
+    <div className={`fade-swap ${className}`} key={swapKey} ref={containerRef}>
       {children}
     </div>
   );
@@ -153,4 +171,14 @@ export function EvidenceReveal({
 
 export function SignOffStamp({ children }: { children: ReactNode }) {
   return <em className="cosign-stamp sign-off-stamp">{children}</em>;
+}
+
+function focusNewHeading(container: HTMLDivElement | null) {
+  if (!container || typeof document === "undefined") return;
+  const active = document.activeElement;
+  if (active && active !== document.body && container.contains(active)) return;
+  const heading = container.querySelector<HTMLHeadingElement>("h1");
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 }

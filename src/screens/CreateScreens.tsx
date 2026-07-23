@@ -33,7 +33,7 @@ export function DangerScreen() {
       <header className="screen-heading">
         <span className="eyebrow">Researcher turn</span>
         <h1>Pick a danger</h1>
-        <p>{canPick ? "Which danger should children know?" : "Open two cards."}</p>
+        <p>{canPick ? "Which one matters most?" : "Open two cards."}</p>
       </header>
 
       <div className="screen-content">
@@ -102,9 +102,11 @@ export function DangerScreen() {
                         value: reason.id === "own" ? OWN_REASON_PREFIX : reason.id,
                       })
                     }
+                    aria-pressed={active}
                   >
                     <span aria-hidden="true">{reason.icon}</span>
                     {reason.label}
+                    <i className="selection-mark" aria-hidden="true">✓</i>
                   </button>
                 );
               })}
@@ -301,8 +303,8 @@ export function MessageScreen() {
             <div className="assembled-message">
               <span aria-hidden="true">✓</span>
               <div>
-                <h2>Clear and ready</h2>
-                <p>Change one block if you want.</p>
+                <h2>Message ready</h2>
+                <p>Tap one block to change it.</p>
               </div>
             </div>
           )}

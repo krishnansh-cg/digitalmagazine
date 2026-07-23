@@ -22,8 +22,8 @@ const LAYOUT_RESPONSES: Array<{
   icon: string;
 }> = [
   { id: "yes", label: "Yes", icon: "✓" },
-  { id: "small", label: "It looks too small", icon: "🔍" },
-  { id: "scroll", label: "I have to scroll", icon: "↕" },
+  { id: "small", label: "Too small", icon: "🔍" },
+  { id: "scroll", label: "Needs scrolling", icon: "↕" },
 ];
 
 export function LayoutLabScreen() {
@@ -66,10 +66,12 @@ export function LayoutLabScreen() {
                         value: title.id,
                       })
                     }
+                    aria-pressed={state.magazineIdentity === title.id}
                     data-testid={`identity-${title.id}`}
                   >
                     <span aria-hidden="true">{title.mark}</span>
                     {title.label}
+                    <i className="selection-mark" aria-hidden="true">✓</i>
                   </button>
                 ))}
                 <button
@@ -81,10 +83,12 @@ export function LayoutLabScreen() {
                       value: CUSTOM_PREFIX,
                     })
                   }
+                  aria-pressed={state.magazineIdentity.startsWith(CUSTOM_PREFIX)}
                   data-testid="identity-custom"
                 >
                   <span aria-hidden="true">✎</span>
                   Our title
+                  <i className="selection-mark" aria-hidden="true">✓</i>
                 </button>
               </div>
               {state.magazineIdentity.startsWith(CUSTOM_PREFIX) ? (
@@ -118,6 +122,7 @@ export function LayoutLabScreen() {
                       dispatch({ type: "SET_FIELD", field: "palette", value: palette.id })
                     }
                     aria-label={palette.label}
+                    aria-pressed={state.palette === palette.id}
                     data-testid={`palette-${palette.id}`}
                   >
                     <span className="palette-swatch" aria-hidden="true">
@@ -126,6 +131,7 @@ export function LayoutLabScreen() {
                       ))}
                     </span>
                     <b>{palette.label}</b>
+                    <i className="selection-mark" aria-hidden="true">✓</i>
                   </button>
                 ))}
               </div>
@@ -144,10 +150,12 @@ export function LayoutLabScreen() {
                         value: mascot.id,
                       })
                     }
+                    aria-pressed={state.mascotOrIcon === mascot.id}
                     data-testid={`mascot-${mascot.id}`}
                   >
                     <span aria-hidden="true">{mascot.icon}</span>
                     <b>{mascot.label}</b>
+                    <i className="selection-mark" aria-hidden="true">✓</i>
                   </button>
                 ))}
               </div>
@@ -163,10 +171,12 @@ export function LayoutLabScreen() {
                     key={layout.id}
                     className={state.layout === layout.id ? "is-selected" : ""}
                     onClick={() => dispatch({ type: "SELECT_LAYOUT", layoutId: layout.id })}
+                    aria-pressed={state.layout === layout.id}
                     data-testid={`layout-${layout.id}`}
                   >
                     <LayoutGlyph layoutId={layout.id} />
                     <b>{layout.label}</b>
+                    <i className="selection-mark" aria-hidden="true">✓</i>
                   </button>
                 ))}
               </div>
@@ -176,7 +186,7 @@ export function LayoutLabScreen() {
 
             {state.layout ? (
               <div className="layout-check">
-                <b>Can you see the safe step quickly?</b>
+                <b>Find the safe step.</b>
                 <div>
                   {LAYOUT_RESPONSES.map((response) => (
                     <button
@@ -189,9 +199,11 @@ export function LayoutLabScreen() {
                           value: response.id,
                         })
                       }
+                      aria-pressed={state.layoutResponse === response.id}
                     >
                       <span aria-hidden="true">{response.icon}</span>
                       {response.label}
+                      <i className="selection-mark" aria-hidden="true">✓</i>
                     </button>
                   ))}
                 </div>
@@ -203,7 +215,7 @@ export function LayoutLabScreen() {
 
       <footer className="screen-footer">
         <PrimaryButton disabled={!complete} onClick={() => dispatch({ type: "NEXT_STAGE" })}>
-          Ready to publish
+          READY TO PUBLISH
         </PrimaryButton>
       </footer>
     </section>

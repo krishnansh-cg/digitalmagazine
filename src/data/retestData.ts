@@ -72,25 +72,25 @@ export const RETEST_CONFIDENCE: Choice[] = [
 
 export const RETEST_REASONS: Record<Exclude<RevisionArea, "">, Choice[]> = {
   words: [
-    { id: "clear-action", label: "The words told us what to do.", icon: "💬" },
-    { id: "found-step", label: "The safe step was easy to find.", icon: "👀" },
+    { id: "clear-action", label: "Words told us what to do.", icon: "💬" },
+    { id: "found-step", label: "Safe step was easy to find.", icon: "👀" },
     { id: "guessed", label: "We had to guess.", icon: "?" },
   ],
   example: [
-    { id: "new-example", label: "The new story made sense.", icon: "🔄" },
-    { id: "clear-action", label: "The words told us what to do.", icon: "💬" },
-    { id: "felt-different", label: "The story still felt different.", icon: "?" },
+    { id: "new-example", label: "New story made sense.", icon: "🔄" },
+    { id: "clear-action", label: "Words told us what to do.", icon: "💬" },
+    { id: "felt-different", label: "Story still felt different.", icon: "?" },
   ],
   layout: [
-    { id: "found-step", label: "The safe step was easy to find.", icon: "👀" },
-    { id: "clear-action", label: "The words told us what to do.", icon: "💬" },
-    { id: "hard-find", label: "The safe step was hard to find.", icon: "?" },
+    { id: "found-step", label: "Safe step was easy to find.", icon: "👀" },
+    { id: "clear-action", label: "Words told us what to do.", icon: "💬" },
+    { id: "hard-find", label: "Safe step was hard to find.", icon: "?" },
   ],
 };
 
 export const BIGGER_SKILLS: Choice[] = [
   { id: "clear-words", label: "Clear words help people act", icon: "💬" },
-  { id: "placement", label: "Placement helps people notice", icon: "👀" },
+  { id: "placement", label: "Putting it first helps people notice", icon: "👀" },
   { id: "testing", label: "Testing helps us improve", icon: "🔄" },
   { id: "own", label: "Our own idea", icon: "✎" },
 ];

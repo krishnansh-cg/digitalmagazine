@@ -10,7 +10,7 @@ export const STAGES = [
   { id: "evidence", label: "Clues" },
   { id: "diagnose", label: "Find" },
   { id: "fix", label: "Fix" },
-  { id: "retest", label: "Retest" },
+  { id: "retest", label: "Test again" },
   { id: "reflect", label: "Think" },
   { id: "cosign", label: "Sign" },
   { id: "complete", label: "Done" },

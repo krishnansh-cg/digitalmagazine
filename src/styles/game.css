@@ -44,6 +44,35 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+.selection-mark {
+  width: 18px;
+  height: 18px;
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--purple);
+  color: white;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 950;
+  opacity: 0;
+  transform: scale(.7);
+  transition: opacity var(--motion-button) ease, transform var(--motion-button) var(--motion-snap);
+}
+
+button[aria-pressed] {
+  position: relative;
+}
+
+button[aria-pressed="true"] > .selection-mark,
+button.is-selected > .selection-mark {
+  opacity: 1;
+  transform: scale(1);
+}
+
 button:focus-visible,
 input:focus-visible {
   outline: 4px solid rgba(91, 61, 245, 0.22);
@@ -3881,6 +3910,60 @@ button.reader-evidence-card:hover {
   outline: 3px solid rgba(91, 61, 245, .12);
 }
 
+.reflection-sentence-card {
+  min-height: 52px;
+  display: grid;
+  grid-template-columns: 125px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+}
+
+.reflection-sentence-card > span {
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 950;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.reflection-sentence-card p {
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  font-size: 11px;
+  font-weight: 760;
+  line-height: 1.25;
+}
+
+.reflection-sentence-card input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--purple);
+  border-radius: 12px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 760;
+}
+
+.sentence-edit-button {
+  min-width: 54px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  color: var(--purple-dark);
+  cursor: pointer;
+  font-weight: 900;
+}
+
 .reflection-nudge {
   width: max-content;
   max-width: 100%;
@@ -4688,6 +4771,66 @@ button.reader-evidence-card:hover {
 .confirm-modal p { margin: 0 0 20px; color: var(--ink-soft); }
 .modal-actions { display: flex; justify-content: center; gap: 9px; }
 
+/* Grade 4 audit: keep every meaningful label and target easy to read and tap. */
+.reason-chips button,
+.danger-pick-button,
+.title-options button,
+.palette-options button,
+.mascot-options button,
+.layout-check button,
+.revision-option-list button,
+.revision-group button,
+.small-phrase-editor input,
+.own-reason-field input,
+.reader-own-reason input {
+  min-height: 44px;
+}
+
+.custom-magazine-title input {
+  min-height: 44px;
+}
+
+.layout-picker button b,
+.palette-options button b,
+.layout-check button,
+.revision-group button,
+.small-phrase-editor,
+.revision-group > b,
+.reflection-edit > span,
+.reflection-nudge {
+  font-size: 10px;
+}
+
+.reader-evidence-cards.is-compact .reader-card-top b,
+.reader-evidence-cards.is-compact .reader-evidence-card > p,
+.revision-compare small {
+  font-size: 10px;
+}
+
+.diagnosis-categories button small,
+.reflection-row button,
+.completion-facts b,
+.completion-reflection p,
+.completion-credits b {
+  font-size: 11px;
+}
+
+.completion-facts small,
+.completion-credits small,
+.completion-actions .secondary-button,
+.completion-actions .primary-button {
+  font-size: 10px;
+}
+
+.completion-actions .secondary-button,
+.completion-actions .primary-button {
+  min-height: 44px;
+}
+
+.reset-link {
+  min-height: 44px;
+}
+
 @media (max-width: 920px) {
   .game-screen { width: calc(100% - 30px); }
   .team-person .strip-name, .team-person > small { display: none; }
@@ -4741,19 +4884,19 @@ button.reader-evidence-card:hover {
   .active-message-step, .assembled-message { min-height: 300px; }
   .message-choice-grid button { min-height: 78px; }
   .identity-controls { padding: 8px; gap: 5px; }
-  .title-options button, .palette-options button, .mascot-options button { min-height: 36px; }
+  .title-options button, .palette-options button, .mascot-options button { min-height: 44px; }
   .layout-picker button { min-height: 44px; }
   .chromebook-screen { height: 184px; }
   .chromebook-frame.is-compact .chromebook-screen { height: 178px; }
   .reader-magazine-view .chromebook-screen { height: 220px; }
-  .layout-check { min-height: 43px; padding: 4px 7px; }
+  .layout-check { min-height: 44px; padding: 4px 7px; }
   .reader-handoff-stage { min-height: 220px; padding-block: 16px; }
   .closed-chromebook { height: 105px; }
   .transfer-scenario { min-height: 205px; padding: 18px; }
   .reader-action-options button { min-height: 60px; }
   .reader-ease-options button { min-height: 60px; }
   .reader-reason-panel { padding: 10px; }
-  .reader-reason-options button { min-height: 41px; }
+  .reader-reason-options button { min-height: 44px; }
   .reader-evidence-card { min-height: 190px; padding: 14px; }
   .reader-evidence-cards.is-compact .reader-evidence-card { min-height: 105px; padding: 9px 11px; }
   .diagnosis-categories button { min-height: 70px; padding: 8px; }
@@ -4761,7 +4904,7 @@ button.reader-evidence-card:hover {
   .revision-controls, .revision-compare { min-height: 215px; }
   .revision-controls { padding: 10px; gap: 6px; }
   .revision-option-list { gap: 5px; }
-  .revision-option-list button { min-height: 38px; }
+  .revision-option-list button { min-height: 44px; }
   .revision-compare > article { padding: 14px; }
   .publish-stage { width: 760px; }
   .choice-card { min-height: 80px; }
@@ -4774,8 +4917,8 @@ button.reader-evidence-card:hover {
   .comparison-card { min-height: 158px; padding: 15px; }
   .reflection-builder { padding: 9px; gap: 5px; }
   .reflection-row { gap: 8px; }
-  .reflection-row button { min-height: 41px; padding: 5px 8px; font-size: 12px; }
-  .reflection-edit input { min-height: 39px; }
+  .reflection-row button { min-height: 44px; padding: 5px 8px; font-size: 12px; }
+  .reflection-edit input { min-height: 44px; }
   .phase-seven-complete { gap: 5px; padding-top: 7px; }
   .phase-seven-complete .completion-badge { width: 46px; height: 46px; }
   .phase-seven-complete > h1 { font-size: 30px; }
@@ -4784,7 +4927,7 @@ button.reader-evidence-card:hover {
   .completion-reflection { min-height: 40px; padding: 5px 10px; }
   .completion-credits > div { min-height: 45px; padding: 4px 6px; }
   .completion-actions .secondary-button,
-  .completion-actions .primary-button { min-height: 39px; }
+  .completion-actions .primary-button { min-height: 44px; }
 }
 
 @media (max-height: 760px) and (min-width: 760px) {
@@ -4826,7 +4969,7 @@ button.reader-evidence-card:hover {
   .completion-actions { gap: 6px; }
   .completion-actions .secondary-button,
   .completion-actions .primary-button {
-    min-height: 36px;
+    min-height: 44px;
     padding-inline: 10px;
     font-size: 10px;
   }
@@ -4905,6 +5048,9 @@ button.reader-evidence-card:hover {
   .reflection-row { grid-template-columns: 1fr; }
   .reflection-row h2 { text-align: center; }
   .reflection-row > div { grid-template-columns: 1fr; }
+  .reflection-sentence-card { grid-template-columns: 1fr; }
+  .reflection-sentence-card > span { text-align: center; }
+  .sentence-edit-button { width: 100%; }
   .completion-main { grid-template-columns: 1fr; }
   .completion-facts { grid-template-columns: repeat(2, 1fr); }
   .completion-credits { grid-template-columns: repeat(2, 1fr); }

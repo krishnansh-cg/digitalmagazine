@@ -23,21 +23,21 @@ const DIAGNOSES: Array<{
   {
     id: "words-problem",
     label: "Words",
-    description: "They did not know what to do.",
+    description: "We did not know what to do.",
     icon: "💬",
     color: "#8f78ff",
   },
   {
     id: "example-problem",
     label: "Example",
-    description: "They thought it worked only in that story.",
+    description: "It seemed true for one story.",
     icon: "🔄",
     color: "#f1a62b",
   },
   {
     id: "layout-problem",
     label: "Layout",
-    description: "They could not find the safe step.",
+    description: "We could not find the safe step.",
     icon: "◫",
     color: "#2ab7a9",
   },
@@ -70,7 +70,7 @@ export function DiagnoseScreen() {
     return (
       <StageFrame
         eyebrow="Test Runner turn"
-        title="Find the problem"
+        title="Reader clues"
         instruction="What confused the readers?"
         footer={
           <PrimaryButton disabled>CHECK</PrimaryButton>
@@ -126,7 +126,7 @@ export function DiagnoseScreen() {
   return (
     <StageFrame
       eyebrow="Test Runner turn"
-      title="Find the problem"
+      title="Reader clues"
       instruction="What confused the readers?"
       className="diagnosis-screen"
       footer={
@@ -171,6 +171,7 @@ export function DiagnoseScreen() {
                   value: diagnosis.id,
                 })
               }
+              aria-pressed={state.selectedDiagnosis === diagnosis.id}
               style={{ "--diagnosis-color": diagnosis.color } as React.CSSProperties}
               data-testid={`diagnosis-${diagnosis.id}`}
             >
@@ -193,7 +194,7 @@ export function DiagnoseScreen() {
         ) : (
           <div className="diagnosis-prompt">
             <span aria-hidden="true">{danger.icon}</span>
-            <b>Pick the strongest reader clue.</b>
+            <b>Pick the best reader clue.</b>
           </div>
         )}
       </div>
@@ -263,7 +264,7 @@ export function FixScreen() {
 
   return (
     <StageFrame
-      eyebrow={state.revisionRound === 2 ? "Guided retry" : "Revision round"}
+      eyebrow={state.revisionRound === 2 ? "One more try" : "Fix time"}
       title={state.revisionRound === 2 ? "Try one more fix." : "Fix one part."}
       instruction={
         state.revisionRound === 2
@@ -273,7 +274,7 @@ export function FixScreen() {
       className={`targeted-fix-screen fix-${problem}`}
       footer={
         <PrimaryButton disabled={!ready} onClick={confirm}>
-          TEST OUR FIX
+          TEST THE FIX
         </PrimaryButton>
       }
     >
@@ -360,9 +361,11 @@ function WordsEditor({
             key={option.id}
             className={selected === option.id ? "is-selected" : ""}
             onClick={() => onPick(option.id, option.label)}
+            aria-pressed={selected === option.id}
           >
             <span aria-hidden="true">{option.icon}</span>
             {option.label}
+            <i className="selection-mark" aria-hidden="true">✓</i>
           </button>
         ))}
       </div>
@@ -391,16 +394,18 @@ function ExampleEditor({
 }) {
   return (
     <>
-      <h2>Pick a wider example.</h2>
+      <h2>Make the story fit.</h2>
       <div className="revision-option-list example-options">
         {options.map((option) => (
           <button
             key={option.id}
             className={selected === option.id ? "is-selected" : ""}
             onClick={() => onPick(option.id, option.label)}
+            aria-pressed={selected === option.id}
           >
             <span aria-hidden="true">{option.icon}</span>
             {option.label}
+            <i className="selection-mark" aria-hidden="true">✓</i>
           </button>
         ))}
       </div>
@@ -425,9 +430,11 @@ function LayoutEditor() {
                 value: layout.id,
               })
             }
+            aria-pressed={state.revisionTemplate === layout.id}
           >
             <span aria-hidden="true">▦</span>
             {layout.label}
+            <i className="selection-mark" aria-hidden="true">✓</i>
           </button>
         ))}
       </RevisionGroup>
@@ -445,9 +452,11 @@ function LayoutEditor() {
                 value: position.id,
               })
             }
+            aria-pressed={state.revisionPanelPosition === position.id}
           >
             <span aria-hidden="true">{position.icon}</span>
             {position.label}
+            <i className="selection-mark" aria-hidden="true">✓</i>
           </button>
         ))}
       </RevisionGroup>
@@ -465,9 +474,11 @@ function LayoutEditor() {
                 value: size.id,
               })
             }
+            aria-pressed={state.revisionPanelSize === size.id}
           >
             <span aria-hidden="true">{size.icon}</span>
             {size.label}
+            <i className="selection-mark" aria-hidden="true">✓</i>
           </button>
         ))}
       </RevisionGroup>
@@ -534,6 +545,6 @@ function StageFrame({
 
 function revisionInstruction(problem: "words" | "example" | "layout") {
   if (problem === "words") return "Make the action clear.";
-  if (problem === "example") return "Make the story work anywhere.";
+  if (problem === "example") return "Make it fit other stories.";
   return "Make the safe step easy to find.";
 }
