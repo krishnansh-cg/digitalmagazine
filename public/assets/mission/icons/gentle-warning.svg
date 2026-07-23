@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><filter id="s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#753A30" flood-opacity=".2"/></filter></defs>
+  <path d="M32 7 59 54H5z" fill="#FFB454" stroke="#FFF8ED" stroke-width="4" stroke-linejoin="round" filter="url(#s)"/>
+  <path d="M32 23v14" stroke="#533044" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="32" cy="46" r="3.5" fill="#533044"/>
+</svg>

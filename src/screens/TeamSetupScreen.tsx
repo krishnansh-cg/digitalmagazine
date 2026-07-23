@@ -7,6 +7,7 @@ import { CARTOON_AVATARS, ROLES } from "@/src/data/missionData";
 import { useLocalCamera } from "@/src/hooks/useLocalCamera";
 import { useMission } from "@/src/hooks/useMission";
 import { canRetakeSelfie } from "@/src/utils/camera";
+import { RoleIcon } from "@/src/components/MissionArt";
 
 const TEAM_NAMES = ["Click Detectives", "Digital Defenders", "Safe Surfers"];
 
@@ -113,7 +114,7 @@ function MemberStep({
             className="assigned-role-card"
             style={{ "--role-color": role.color } as React.CSSProperties}
           >
-            <span className="assigned-role-icon" aria-hidden="true">{role.icon}</span>
+            <span className="assigned-role-icon"><RoleIcon roleId={role.id} /></span>
             <small>Your role</small>
             <h2>{role.label}</h2>
             <p>{role.description}</p>
@@ -166,7 +167,7 @@ function MemberStep({
                 </div>
               ) : (
                 <div className="empty-avatar" aria-hidden="true">
-                  <span>{role.icon}</span>
+                  <RoleIcon roleId={role.id} />
                 </div>
               )}
             </div>
@@ -376,7 +377,7 @@ function TeamReadyStep() {
                   <MemberAvatar member={member} size="large" />
                 </div>
                 <b>{member.name}</b>
-                <span>{role.icon} {role.shortLabel}</span>
+                <span><RoleIcon roleId={role.id} /> {role.shortLabel}</span>
               </div>
             );
           })}

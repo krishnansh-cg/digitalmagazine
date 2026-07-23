@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <defs><filter id="s" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#392E62" flood-opacity=".13"/></filter></defs>
+  <path d="M18 10h250l34 34v156c0 7-6 12-12 12H18c-7 0-12-5-12-12V22c0-7 5-12 12-12Z" fill="#FFFCF5" filter="url(#s)"/>
+  <path d="M268 10v34h34" fill="#EEE9FF"/>
+  <path d="M268 10 302 44h-27c-4 0-7-3-7-7z" fill="#DED6FF"/>
+  <path d="M30 55h150M30 82h230M30 109h210" stroke="#DDD6F0" stroke-width="12" stroke-linecap="round"/>
+</svg>

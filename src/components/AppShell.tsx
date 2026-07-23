@@ -5,6 +5,7 @@ import { STAGES } from "@/src/config/stages";
 import { ROLES } from "@/src/data/missionData";
 import { useGame } from "@/src/game/gameContext";
 import { MemberAvatar } from "@/src/components/CartoonAvatar";
+import { RoleIcon, StageBackdrop } from "@/src/components/MissionArt";
 
 export function TopBar({ onReset }: { onReset: () => void }) {
   return (
@@ -54,7 +55,7 @@ export function TeamStrip() {
                 {member.confirmed ? (
                   <MemberAvatar member={member} size="small" />
                 ) : (
-                  <i aria-hidden="true">{role?.icon}</i>
+                  <RoleIcon roleId={member.role} />
                 )}
               </span>
               <span className="strip-name">{member.name || `Player ${index + 1}`}</span>
@@ -101,11 +102,12 @@ export function ScreenTransition({ stage, children }: { stage: string; children:
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { dispatch } = useGame();
+  const { state, dispatch } = useGame();
   const [showReset, setShowReset] = useState(false);
 
   return (
     <main className="app-shell">
+      <StageBackdrop stage={state.currentStage} />
       <TopBar onReset={() => setShowReset(true)} />
       <TeamStrip />
       <StageProgress />

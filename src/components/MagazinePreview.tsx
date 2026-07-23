@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- Tiny local art assets avoid runtime image transforms. */
 import {
   DANGERS,
   MASCOTS,
@@ -6,6 +7,7 @@ import {
   getMagazineTitle,
 } from "@/src/data/missionData";
 import type { GameState } from "@/src/game/types";
+import { ASSET_PATHS } from "@/src/assets/assetManifest";
 
 export function MagazinePreview({
   state,
@@ -60,6 +62,7 @@ export function MagazinePreview({
       }
       aria-label={`${title} magazine preview`}
     >
+      <img className="magazine-paper-motif" src={ASSET_PATHS.motifs.paper} alt="" aria-hidden="true" />
       <header className="magazine-topline">
         <div className="magazine-kicker">{mark} {title}</div>
         <span className="magazine-mascot" aria-hidden="true">{mascot.icon}</span>
@@ -71,9 +74,14 @@ export function MagazinePreview({
           <h3>{danger.title}</h3>
         </div>
         <div className="magazine-story-art" aria-hidden="true">
-          <i />
-          <b>{danger.icon}</b>
-          <em>!</em>
+          <img
+            src={ASSET_PATHS.dangers[danger.id as keyof typeof ASSET_PATHS.dangers]}
+            alt=""
+            width="512"
+            height="512"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       </div>
 
@@ -82,13 +90,13 @@ export function MagazinePreview({
           <small><span aria-hidden="true">💬</span> Story</small>
           <p>{happenedText}</p>
           <div className="magazine-unsafe-note">
-            <span aria-hidden="true">⚠️</span>
+            <img src={ASSET_PATHS.icons.warning} alt="" aria-hidden="true" />
             {unsafe}
           </div>
         </section>
 
         <section className="magazine-safe-panel">
-          <small><span aria-hidden="true">🛑</span> Safe step</small>
+          <small><img src={ASSET_PATHS.icons.safety} alt="" aria-hidden="true" /> Safe step</small>
           <strong>{safeText}</strong>
           <i className="safe-panel-spotlight" aria-hidden="true" />
         </section>

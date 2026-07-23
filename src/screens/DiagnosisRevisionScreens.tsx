@@ -184,7 +184,7 @@ export function DiagnoseScreen() {
         </section>
 
         {hintReady ? (
-          <SwiftyPrompt>This reader gives the biggest clue.</SwiftyPrompt>
+          <SwiftyPrompt pose="thinking">This reader gives the biggest clue.</SwiftyPrompt>
         ) : unsupported ? (
           <SwiftyPrompt tone="warn">
             Look at the reader’s reason again.

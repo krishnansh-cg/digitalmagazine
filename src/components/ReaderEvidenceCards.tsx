@@ -1,4 +1,6 @@
+/* eslint-disable @next/next/no-img-element -- This motif is a tiny local SVG. */
 import type { ReaderEvidenceCard } from "@/src/game/types";
+import { ASSET_PATHS } from "@/src/assets/assetManifest";
 
 export function ReaderEvidenceCards({
   cards,
@@ -35,6 +37,7 @@ export function ReaderEvidenceCards({
         }`;
         const content = (
           <>
+            <img className="evidence-card-motif" src={ASSET_PATHS.motifs.evidence} alt="" aria-hidden="true" />
             <div className="reader-card-top">
               <span className="evidence-avatar" aria-hidden="true">{card.avatar}</span>
               <b>{card.status}</b>

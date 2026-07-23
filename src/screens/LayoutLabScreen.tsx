@@ -1,5 +1,6 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- Layout thumbnails are tiny local SVG assets. */
 import { ChromebookPreview } from "@/src/components/MagazinePreview";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import {
@@ -10,6 +11,7 @@ import {
 } from "@/src/data/missionData";
 import type { LayoutResponse } from "@/src/game/types";
 import { useMission } from "@/src/hooks/useMission";
+import { ASSET_PATHS } from "@/src/assets/assetManifest";
 
 const CUSTOM_PREFIX = "custom:";
 const TITLE_LIMIT = 18;
@@ -226,11 +228,15 @@ function ControlGroup({
 }
 
 function LayoutGlyph({ layoutId }: { layoutId: string }) {
+  const source = ASSET_PATHS.layouts[layoutId as keyof typeof ASSET_PATHS.layouts];
   return (
-    <span className={`layout-glyph glyph-${layoutId}`} aria-hidden="true">
-      <i />
-      <i />
-      <i />
-    </span>
+    <img
+      className={`layout-glyph glyph-${layoutId}`}
+      src={source}
+      alt=""
+      aria-hidden="true"
+      width="160"
+      height="96"
+    />
   );
 }

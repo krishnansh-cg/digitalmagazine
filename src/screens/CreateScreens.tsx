@@ -1,10 +1,12 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- Danger art is pre-optimized and locally served. */
 import { useMemo, useState } from "react";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { SwiftyPrompt } from "@/src/components/SwiftyPrompt";
 import { DANGERS, type Choice, type Danger } from "@/src/data/missionData";
 import { useMission } from "@/src/hooks/useMission";
+import { ASSET_PATHS, getMissionAsset } from "@/src/assets/assetManifest";
 
 const OWN_REASON_PREFIX = "own:";
 
@@ -142,12 +144,12 @@ export function DangerScreen() {
 }
 
 function DangerIllustration({ danger }: { danger: Danger }) {
+  const source = ASSET_PATHS.dangers[danger.id as keyof typeof ASSET_PATHS.dangers];
+  const alt = getMissionAsset(`danger-${danger.id}`)?.alt ?? danger.title;
   return (
-    <span className="danger-illustration" aria-hidden="true">
-      <i className="danger-blob danger-blob-one" />
-      <i className="danger-blob danger-blob-two" />
-      <b>{danger.icon}</b>
-      <em>!</em>
+    <span className="danger-illustration">
+      <img src={source} alt={alt} width="512" height="512" loading="lazy" decoding="async" />
+      <i className="danger-art-fallback" aria-hidden="true">{danger.icon}</i>
     </span>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- Signature art is a tiny local SVG. */
 import { useState } from "react";
 import { ChoiceCard } from "@/src/components/ChoiceCard";
 import { MemberAvatar } from "@/src/components/CartoonAvatar";
@@ -22,6 +23,8 @@ import type {
   RevisionArea,
 } from "@/src/game/types";
 import { useMission } from "@/src/hooks/useMission";
+import { ASSET_PATHS } from "@/src/assets/assetManifest";
+import { SwiftyArt } from "@/src/components/MissionArt";
 
 export function RetestScreen() {
   const { state, danger, dispatch } = useMission();
@@ -420,7 +423,10 @@ export function CoSignScreen() {
               </div>
               <i>{state.coSignState[index] ? "✓" : "Tap"}</i>
               {state.coSignState[index] ? (
-                <em className="cosign-stamp">SIGNED</em>
+                <em className="cosign-stamp">
+                  <img src={ASSET_PATHS.stamps.signed} alt="" aria-hidden="true" />
+                  <span>SIGNED</span>
+                </em>
               ) : null}
             </button>
           ))}
@@ -504,6 +510,7 @@ export function CompleteScreen() {
       <div className="confetti-field" aria-hidden="true">
         <i /><i /><i /><i /><i /><i />
       </div>
+      <SwiftyArt pose="celebrating" className="completion-swifty" decorative />
       <div className="completion-badge"><span>✓</span></div>
       <span className="eyebrow">Mission complete</span>
       <h1>{state.finalTier || "Cub Reporters"}</h1>

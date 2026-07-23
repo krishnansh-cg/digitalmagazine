@@ -1,5 +1,6 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- Supporting art is pre-sized local SVG. */
 import { useState } from "react";
 import { ChromebookPreview } from "@/src/components/MagazinePreview";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
@@ -22,6 +23,8 @@ import {
   RetestScreen,
 } from "@/src/screens/LearningLoopScreens";
 import { TeamSetupScreen } from "@/src/screens/TeamSetupScreen";
+import { SwiftyArt } from "@/src/components/MissionArt";
+import { ASSET_PATHS } from "@/src/assets/assetManifest";
 
 function Screen({
   eyebrow,
@@ -65,7 +68,8 @@ export function IntroScreen() {
       </div>
       <div className="intro-art" aria-label="A colorful digital magazine">
         <div className="swift-bubble">Ready?</div>
-        <div className="swift-avatar" aria-hidden="true"><span>S</span></div>
+        <SwiftyArt pose="pointing" className="intro-swifty" />
+        <img className="intro-pencil-cup" src={ASSET_PATHS.props.pencilCup} alt="" aria-hidden="true" />
         <div className="floating-magazine">
           <div className="fake-kicker">SMART CREW</div>
           <div className="fake-title">STOP.<br />CHECK.<br />ASK.</div>
@@ -98,7 +102,12 @@ export function PublishScreen() {
       <div className={`publish-stage ${published ? "is-published" : ""}`}>
         <div className="publish-device">
           <ChromebookPreview state={state} />
-          {published ? <div className="published-stamp">READY<br /><small>Readers next</small></div> : null}
+          {published ? (
+            <div className="published-stamp">
+              <img src={ASSET_PATHS.stamps.published} alt="" aria-hidden="true" />
+              <span>READY<small>Readers next</small></span>
+            </div>
+          ) : null}
         </div>
         <div className="reader-lab-target" aria-hidden={!published}>
           <span>👀</span>
