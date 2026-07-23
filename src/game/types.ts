@@ -15,7 +15,18 @@ export type ReaderEvidence = {
   seconds: number;
   missedArea: string;
   layoutConsequence: LayoutConsequence;
+  ease: ReaderEase;
+  reason: string;
+  primaryProblem: ReaderProblem;
+  cards: ReaderEvidenceCard[];
 } | null;
+
+export type ReaderEvidenceCard = {
+  avatar: string;
+  choiceLabel: string;
+  status: "Got it" | "Almost" | "Missed it";
+  reason: string;
+};
 
 export type RetestResult = {
   response: string;
@@ -24,6 +35,13 @@ export type RetestResult = {
 
 export type LayoutConsequence = "" | "clear" | "small" | "scroll";
 export type LayoutResponse = "" | "yes" | "small" | "scroll";
+export type ReaderPhase = "magazine" | "challenge" | "feedback";
+export type ReaderEase = "" | "yes" | "confusing" | "unsure";
+export type ReaderProblem =
+  | "worked"
+  | "words-problem"
+  | "example-problem"
+  | "layout-problem";
 
 export type GameState = {
   currentStage: StageId;
@@ -47,7 +65,10 @@ export type GameState = {
   layout: string;
   layoutResponse: LayoutResponse;
   layoutConsequence: LayoutConsequence;
+  readerPhase: ReaderPhase;
   readerResponse: string;
+  readerEase: ReaderEase;
+  readerReason: string;
   readerEvidence: ReaderEvidence;
   readerStartedAt: number | null;
   diagnosisAttempts: string[];

@@ -19,13 +19,15 @@ import {
   ROLES,
   getExpectedLayoutResponse,
   getMagazineTitles,
-  getReaderMissedArea,
 } from "@/src/data/missionData";
 import { STAGES, type StageId } from "@/src/config/stages";
+import { buildReaderEvidence } from "@/src/game/readerEvidence";
 import type {
   GameState,
   LayoutConsequence,
   LayoutResponse,
+  ReaderEase,
+  ReaderPhase,
 } from "@/src/game/types";
 
 const STORAGE_KEY = "digital-magazine-mission-v1";
@@ -59,7 +61,10 @@ const initialState: GameState = {
   layout: "",
   layoutResponse: "",
   layoutConsequence: "",
+  readerPhase: "magazine",
   readerResponse: "",
+  readerEase: "",
+  readerReason: "",
   readerEvidence: null,
   readerStartedAt: null,
   diagnosisAttempts: [],
@@ -89,12 +94,8 @@ type Action =
   | { type: "NEXT_STAGE" }
   | { type: "GO_STAGE"; stage: StageId }
   | { type: "START_READER" }
-  | {
-      type: "RECORD_READER";
-      response: string;
-      choiceLabel: string;
-      wasCorrect: boolean;
-    }
+  | { type: "SET_READER_PHASE"; phase: ReaderPhase }
+  | { type: "SUBMIT_READER" }
   | { type: "ADD_DIAGNOSIS"; answer: string }
   | { type: "USE_HINT" }
   | { type: "SET_REVISION"; area: string; before: string; after: string }
@@ -161,6 +162,11 @@ function gameReducer(state: GameState, action: Action): GameState {
             layout: "",
             layoutResponse: "",
             layoutConsequence: "",
+            readerPhase: "magazine",
+            readerResponse: "",
+            readerEase: "",
+            readerReason: "",
+            readerEvidence: null,
           };
     case "SELECT_LAYOUT": {
       const layout = LAYOUTS.find((item) => item.id === action.layoutId);
@@ -180,28 +186,34 @@ function gameReducer(state: GameState, action: Action): GameState {
       return {
         ...state,
         readerStartedAt: Date.now(),
+        readerPhase: "magazine",
         readerResponse: "",
+        readerEase: "",
+        readerReason: "",
         readerEvidence: null,
         currentStage: "reader",
       };
-    case "RECORD_READER": {
+    case "SET_READER_PHASE":
+      return { ...state, readerPhase: action.phase };
+    case "SUBMIT_READER": {
       const seconds = state.readerStartedAt
         ? Math.max(1, Math.round((Date.now() - state.readerStartedAt) / 1000))
         : 1;
-      const missedArea = getReaderMissedArea(
-        action.wasCorrect,
-        state.layoutConsequence,
-      );
+      const danger =
+        DANGERS.find((item) => item.id === state.selectedDanger) ?? DANGERS[0];
+      const readerEvidence = buildReaderEvidence({
+        danger,
+        storyChoiceId: state.storyChoices[0] ?? "",
+        safeActionChoiceId: state.safeActionChoice,
+        layoutConsequence: state.layoutConsequence,
+        readerResponse: state.readerResponse,
+        readerEase: state.readerEase,
+        readerReason: state.readerReason,
+        seconds,
+      });
       return {
         ...state,
-        readerResponse: action.response,
-        readerEvidence: {
-          choiceLabel: action.choiceLabel,
-          wasCorrect: action.wasCorrect,
-          seconds,
-          missedArea,
-          layoutConsequence: state.layoutConsequence,
-        },
+        readerEvidence,
         currentStage: "evidence",
       };
     }
@@ -414,12 +426,61 @@ function loadState(): GameState {
       : pastIdentity
         ? expectedLayoutResponse
         : "";
-    const readerEvidence = parsed.readerEvidence
-      ? {
-          ...parsed.readerEvidence,
-          layoutConsequence,
-        }
-      : null;
+    const readerPhase: ReaderPhase = ["magazine", "challenge", "feedback"].includes(
+      parsed.readerPhase ?? "",
+    )
+      ? (parsed.readerPhase as ReaderPhase)
+      : "magazine";
+    const readerResponse = selectedDangerData
+      ? validChoice(
+          selectedDangerData.readerChoices,
+          parsed.readerResponse,
+          "",
+        )
+      : "";
+    const legacyEase =
+      parsed.readerEvidence?.wasCorrect === true ? "yes" : "unsure";
+    const readerEase: ReaderEase = ["yes", "confusing", "unsure"].includes(
+      parsed.readerEase ?? "",
+    )
+      ? (parsed.readerEase as ReaderEase)
+      : parsed.readerEvidence
+        ? legacyEase
+        : "";
+    const rawReaderReason =
+      typeof parsed.readerReason === "string" ? parsed.readerReason : "";
+    const readerReason =
+      ["easy-find", "words-unclear", "example-different", "hard-find"].includes(
+        rawReaderReason,
+      ) || rawReaderReason.startsWith("own:")
+        ? rawReaderReason.slice(0, 36)
+        : parsed.readerEvidence
+          ? layoutConsequence === "small" || layoutConsequence === "scroll"
+            ? "hard-find"
+            : parsed.readerEvidence.wasCorrect
+              ? "easy-find"
+              : "example-different"
+          : "";
+    const readerEvidence =
+      parsed.readerEvidence &&
+      Array.isArray(parsed.readerEvidence.cards) &&
+      parsed.readerEvidence.cards.length >= 2
+        ? {
+            ...parsed.readerEvidence,
+            layoutConsequence,
+          }
+        : parsed.readerEvidence && selectedDangerData && readerResponse
+          ? buildReaderEvidence({
+              danger: selectedDangerData,
+              storyChoiceId: storyChoice,
+              safeActionChoiceId: safeActionChoice,
+              layoutConsequence,
+              readerResponse,
+              readerEase,
+              readerReason,
+              seconds: parsed.readerEvidence.seconds,
+            })
+          : null;
     const allConfirmed = teamMembers.every((member) => member.confirmed);
     const firstOpenMember = teamMembers.findIndex((member) => !member.confirmed);
     const restoredPhase =
@@ -451,6 +512,10 @@ function loadState(): GameState {
       layout,
       layoutResponse,
       layoutConsequence,
+      readerPhase,
+      readerResponse,
+      readerEase,
+      readerReason,
       readerEvidence,
       teamSetupIndex:
         typeof parsed.teamSetupIndex === "number"

@@ -14,6 +14,11 @@ import { useMission } from "@/src/hooks/useMission";
 import { MemberAvatar } from "@/src/components/CartoonAvatar";
 import { DangerScreen, MessageScreen } from "@/src/screens/CreateScreens";
 import { LayoutLabScreen } from "@/src/screens/LayoutLabScreen";
+import {
+  ReaderEvidenceScreen,
+  ReaderHandoffScreen,
+  ReaderLabScreen,
+} from "@/src/screens/ReaderLabScreens";
 import { TeamSetupScreen } from "@/src/screens/TeamSetupScreen";
 
 function Screen({
@@ -130,113 +135,15 @@ export function PublishScreen() {
   );
 }
 
-export function HandoffScreen() {
-  const { state, dispatch } = useMission();
-  return (
-    <Screen
-      eyebrow="Reader test"
-      title="Pass the device"
-      instruction="A partner team reads next."
-      className="handoff-screen"
-      footer={<PrimaryButton onClick={() => dispatch({ type: "START_READER" })} icon="👋">I’m the reader</PrimaryButton>}
-    >
-      <div className="handoff-visual">
-        <div className="device-card">
-          <ChromebookPreview state={state} compact />
-        </div>
-        <div className="handoff-arrow"><span>→</span></div>
-        <div className="reader-team">
-          <div>👀</div>
-          <strong>Reader team</strong>
-          <span>No hints yet!</span>
-        </div>
-      </div>
-      <SwiftyPrompt>Readers only: look for the safest step.</SwiftyPrompt>
-    </Screen>
-  );
-}
-
-export function ReaderScreen() {
-  const { state, danger, dispatch } = useMission();
-  const choice = danger.readerChoices.find((item) => item.id === state.readerResponse);
-  return (
-    <Screen
-      eyebrow="Reader challenge"
-      title={danger.readerQuestion}
-      instruction="Use the magazine clue."
-      className="reader-screen"
-      footer={
-        <PrimaryButton
-          disabled={!choice}
-          onClick={() => choice && dispatch({ type: "RECORD_READER", response: choice.id, choiceLabel: choice.label, wasCorrect: Boolean(choice.correct) })}
-          icon="✓"
-        >
-          Lock answer
-        </PrimaryButton>
-      }
-    >
-      <div className="reader-layout">
-        <ChromebookPreview state={state} compact />
-        <ChoiceGrid choices={danger.readerChoices} value={state.readerResponse} onChange={(value) => dispatch({ type: "SET_FIELD", field: "readerResponse", value })} />
-      </div>
-    </Screen>
-  );
-}
-
-export function EvidenceScreen() {
-  const { state, dispatch } = useMission();
-  const evidence = state.readerEvidence;
-  const evidenceMessage = evidence?.wasCorrect
-    ? "The safe step worked."
-    : evidence?.layoutConsequence === "small"
-      ? "The safe step looked too small."
-      : evidence?.layoutConsequence === "scroll"
-        ? "Readers had to scroll."
-        : "The safe step was hard to spot.";
-  return (
-    <Screen
-      eyebrow="Reader evidence"
-      title="What happened?"
-      instruction="Look at the clues."
-      footer={<PrimaryButton onClick={() => dispatch({ type: "NEXT_STAGE" })}>Find the problem</PrimaryButton>}
-    >
-      <div className="evidence-board">
-        <EvidenceCard icon={evidence?.wasCorrect ? "✓" : "?"} label="Reader chose" value={evidence?.choiceLabel ?? "No answer"} tone={evidence?.wasCorrect ? "good" : "warn"} />
-        <EvidenceCard icon="◷" label="Time" value={`${evidence?.seconds ?? 1} seconds`} />
-        <EvidenceCard icon="◎" label="Missed area" value={evidence?.missedArea ?? "Safe step"} tone={evidence?.wasCorrect ? "good" : "warn"} />
-      </div>
-      <SwiftyPrompt tone={evidence?.wasCorrect ? "good" : "warn"}>
-        {evidenceMessage}
-      </SwiftyPrompt>
-    </Screen>
-  );
-}
-
-function EvidenceCard({ icon, label, value, tone = "plain" }: { icon: string; label: string; value: string; tone?: "plain" | "good" | "warn" }) {
-  return (
-    <div className={`evidence-card evidence-${tone}`}>
-      <span>{icon}</span>
-      <small>{label}</small>
-      <strong>{value}</strong>
-    </div>
-  );
-}
-
 export function DiagnoseScreen() {
   const { state, dispatch } = useMission();
-  const evidenceCorrect = Boolean(state.readerEvidence?.wasCorrect);
-  const correct = evidenceCorrect ? "worked" : "safe-step";
-  const options: Choice[] = evidenceCorrect
-    ? [
-        { id: "worked", label: "The message worked.", icon: "✓" },
-        { id: "colors", label: "The colors were wrong.", icon: "🎨" },
-        { id: "story", label: "The story was missing.", icon: "📖" },
-      ]
-    : [
-        { id: "safe-step", label: "Safe step was hidden.", icon: "🛑" },
-        { id: "mascot", label: "Mascot was too small.", icon: "⭐" },
-        { id: "team-name", label: "Team name was short.", icon: "✏️" },
-      ];
+  const correct = state.readerEvidence?.primaryProblem ?? "worked";
+  const options: Choice[] = [
+    { id: "worked", label: "The message worked.", icon: "✓" },
+    { id: "words-problem", label: "Words did not say what to do.", icon: "💬" },
+    { id: "example-problem", label: "The new example felt different.", icon: "🔄" },
+    { id: "layout-problem", label: "Safe step was hard to find.", icon: "🛑" },
+  ];
   const lastWrong = state.diagnosisAttempts.length > 0 && state.diagnosisAttempts[state.diagnosisAttempts.length - 1] !== correct;
   const submit = () => {
     if (!state.selectedDiagnosis) return;
@@ -404,9 +311,9 @@ export const SCREEN_MAP = {
   message: MessageScreen,
   identity: LayoutLabScreen,
   publish: PublishScreen,
-  handoff: HandoffScreen,
-  reader: ReaderScreen,
-  evidence: EvidenceScreen,
+  handoff: ReaderHandoffScreen,
+  reader: ReaderLabScreen,
+  evidence: ReaderEvidenceScreen,
   diagnose: DiagnoseScreen,
   fix: FixScreen,
   retest: RetestScreen,

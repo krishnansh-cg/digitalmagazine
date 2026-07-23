@@ -4,6 +4,13 @@ export type Choice = {
   icon?: string;
   correct?: boolean;
   vague?: boolean;
+  overlySpecific?: boolean;
+};
+
+export type ReaderScenario = {
+  character: string;
+  prompt: string;
+  question: string;
 };
 
 export type Danger = {
@@ -17,6 +24,7 @@ export type Danger = {
   unsafeParts: Choice[];
   safeActions: Choice[];
   whyChoices: Choice[];
+  readerScenario: ReaderScenario;
   readerQuestion: string;
   readerChoices: Choice[];
 };
@@ -39,7 +47,7 @@ export const DANGERS: Danger[] = [
     scenarios: [
       { id: "password-friend", label: "Asha sends her game password to a friend.", icon: "💬", correct: true },
       { id: "password-chat", label: "Ravi posts his password in a class chat.", icon: "⌨️", correct: true },
-      { id: "password-player", label: "Mia shares her login with a helpful player.", icon: "🎮", correct: true },
+      { id: "password-player", label: "Mia shares her login with a helpful player.", icon: "🎮", correct: true, overlySpecific: true },
     ],
     unsafeParts: [
       { id: "password-shared", label: "The password was shared.", icon: "🔓", correct: true },
@@ -59,7 +67,12 @@ export const DANGERS: Danger[] = [
       { id: "friend-login", label: "A friend can still log in.", icon: "👥" },
       { id: "easy-remember", label: "It is easy to remember.", icon: "💭" },
     ],
-    readerQuestion: "What should the child do?",
+    readerScenario: {
+      character: "Priya",
+      prompt: "Priya shared her game login. Now someone changed her avatar.",
+      question: "What should Priya do?",
+    },
+    readerQuestion: "What should Priya do?",
     readerChoices: [
       { id: "change-with-help", label: "Change it with adult help.", icon: "🔁", correct: true },
       { id: "share-once", label: "Share it with one friend.", icon: "🗣️" },
@@ -76,7 +89,7 @@ export const DANGERS: Danger[] = [
     scenarios: [
       { id: "link-coins", label: "Noor gets a link for free game coins.", icon: "🪙", correct: true },
       { id: "link-skin", label: "A new player sends Eli a free-skin link.", icon: "🎁", correct: true },
-      { id: "link-level", label: "Zara gets a link that promises a secret level.", icon: "🚪", correct: true },
+      { id: "link-level", label: "Zara gets a link that promises a secret level.", icon: "🚪", correct: true, overlySpecific: true },
     ],
     unsafeParts: [
       { id: "unknown-link", label: "The link came from an unknown player.", icon: "❓", correct: true },
@@ -96,7 +109,12 @@ export const DANGERS: Danger[] = [
       { id: "friend-gets-link", label: "A friend gets the link too.", icon: "👥" },
       { id: "game-faster", label: "The game loads faster.", icon: "⚡" },
     ],
-    readerQuestion: "What should the child do?",
+    readerScenario: {
+      character: "Dev",
+      prompt: "A player sends Dev a tournament-prize link and asks him to sign in.",
+      question: "What should Dev do?",
+    },
+    readerQuestion: "What should Dev do?",
     readerChoices: [
       { id: "dont-open-link", label: "Do not open it. Tell an adult.", icon: "🛑", correct: true },
       { id: "open-check", label: "Open it to check.", icon: "👆" },
@@ -113,7 +131,7 @@ export const DANGERS: Danger[] = [
     scenarios: [
       { id: "details-school", label: "Luca tells a player his school name.", icon: "🏫", correct: true },
       { id: "details-address", label: "Maya shares her home address in a game chat.", icon: "🏠", correct: true },
-      { id: "details-phone", label: "Omar sends his phone number to a new player.", icon: "☎️", correct: true },
+      { id: "details-phone", label: "Omar sends his phone number to a new player.", icon: "☎️", correct: true, overlySpecific: true },
     ],
     unsafeParts: [
       { id: "details-stranger", label: "Private details went to a stranger.", icon: "📤", correct: true },
@@ -133,7 +151,12 @@ export const DANGERS: Danger[] = [
       { id: "player-learns", label: "The player learns a new name.", icon: "🧠" },
       { id: "more-friends", label: "It helps make more friends.", icon: "👥" },
     ],
-    readerQuestion: "What should the child do?",
+    readerScenario: {
+      character: "Hana",
+      prompt: "A new art-app friend asks Hana for her street and phone number.",
+      question: "What should Hana do?",
+    },
+    readerQuestion: "What should Hana do?",
     readerChoices: [
       { id: "stop-tell-adult", label: "Stop replying. Tell a trusted adult.", icon: "🙋", correct: true },
       { id: "send-first-name", label: "Send only a first name.", icon: "✍️" },
@@ -150,7 +173,7 @@ export const DANGERS: Danger[] = [
     scenarios: [
       { id: "meet-park", label: "Imani plans to meet an online friend at the park.", icon: "🌳", correct: true },
       { id: "meet-shops", label: "Ben is asked to meet a game friend by the shops.", icon: "🏬", correct: true },
-      { id: "meet-alone", label: "Sofia agrees to meet a new online friend alone.", icon: "📍", correct: true },
+      { id: "meet-alone", label: "Sofia agrees to meet a new online friend alone.", icon: "📍", correct: true, overlySpecific: true },
     ],
     unsafeParts: [
       { id: "meet-alone-unsafe", label: "The child planned to meet alone.", icon: "📍", correct: true },
@@ -170,7 +193,12 @@ export const DANGERS: Danger[] = [
       { id: "park-open", label: "The park stays open.", icon: "🌳" },
       { id: "game-continues", label: "They can keep playing.", icon: "🎮" },
     ],
-    readerQuestion: "What should the child do?",
+    readerScenario: {
+      character: "Leo",
+      prompt: "A game friend asks Leo to meet alone near the sports centre.",
+      question: "What should Leo do?",
+    },
+    readerQuestion: "What should Leo do?",
     readerChoices: [
       { id: "dont-go-tell", label: "Do not go. Tell a trusted adult.", icon: "🛑", correct: true },
       { id: "take-friend", label: "Take another child along.", icon: "👥" },
