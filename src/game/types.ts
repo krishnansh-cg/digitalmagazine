@@ -4,6 +4,9 @@ export type TeamMember = {
   name: string;
   role: string;
   avatar: string;
+  avatarType: "cartoon" | "selfie" | "";
+  confirmed: boolean;
+  selfieCaptures: number;
 };
 
 export type ReaderEvidence = {
@@ -24,6 +27,9 @@ export type GameState = {
   roles: string[];
   avatarChoices: string[];
   teamName: string;
+  teamNameMode: "" | "preset" | "custom";
+  teamSetupIndex: number;
+  teamSetupPhase: "members" | "name" | "ready";
   reviewedDangers: string[];
   selectedDanger: string;
   selectionReason: string;

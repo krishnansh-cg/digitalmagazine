@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { STAGES } from "@/src/config/stages";
 import { ROLES } from "@/src/data/missionData";
 import { useGame } from "@/src/game/gameState";
+import { MemberAvatar } from "@/src/components/CartoonAvatar";
 
 export function TopBar({ onReset }: { onReset: () => void }) {
   return (
@@ -22,17 +23,48 @@ export function TopBar({ onReset }: { onReset: () => void }) {
 export function TeamStrip() {
   const { state } = useGame();
   if (state.currentStage === "intro") return null;
+  const stageRoleMap: Record<string, string> = {
+    danger: "researcher",
+    message: "writer",
+    identity: "designer",
+    publish: "designer",
+    handoff: "test-runner",
+    reader: "test-runner",
+    evidence: "test-runner",
+    diagnose: "test-runner",
+    fix: "test-runner",
+    retest: "test-runner",
+  };
+  const activeRole =
+    state.currentStage === "team" && state.teamSetupPhase === "members"
+      ? ROLES[state.teamSetupIndex]?.id
+      : stageRoleMap[state.currentStage];
   return (
     <div className="team-strip" aria-label="Your team">
       <strong>{state.teamName || "Your team"}</strong>
       <div className="team-people">
         {state.teamMembers.map((member, index) => {
           const role = ROLES.find((item) => item.id === member.role);
+          const active = role?.id === activeRole;
           return (
-            <span className="team-person" key={member.role} title={role?.label}>
-              <span>{member.avatar}</span>
-              <span>{member.name || `Player ${index + 1}`}</span>
-            </span>
+            <div
+              className={`team-person ${member.confirmed ? "is-confirmed" : "is-waiting"} ${active ? "is-role-active" : ""}`}
+              key={member.role}
+              title={role?.label}
+              style={{ "--role-color": role?.color } as React.CSSProperties}
+            >
+              <span className="strip-avatar">
+                {member.confirmed ? (
+                  <MemberAvatar member={member} size="small" />
+                ) : (
+                  <i aria-hidden="true">{role?.icon}</i>
+                )}
+              </span>
+              <span className="strip-name">{member.name || `Player ${index + 1}`}</span>
+              {active && state.currentStage !== "team" ? (
+                <small>{role?.shortLabel}</small>
+              ) : null}
+            </div>
           );
         })}
       </div>

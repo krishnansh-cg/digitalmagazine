@@ -6,7 +6,6 @@ import { MagazinePreview } from "@/src/components/MagazinePreview";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { SwiftyPrompt } from "@/src/components/SwiftyPrompt";
 import {
-  AVATARS,
   DANGERS,
   IDENTITIES,
   LAYOUTS,
@@ -17,6 +16,8 @@ import {
   type Choice,
 } from "@/src/data/missionData";
 import { useMission } from "@/src/hooks/useMission";
+import { MemberAvatar } from "@/src/components/CartoonAvatar";
+import { TeamSetupScreen } from "@/src/screens/TeamSetupScreen";
 
 function Screen({
   eyebrow,
@@ -100,62 +101,6 @@ export function IntroScreen() {
         <span className="spark spark-c">◆</span>
       </div>
     </section>
-  );
-}
-
-export function TeamSetupScreen() {
-  const { state, dispatch } = useMission();
-  const ready = state.teamName.trim().length > 1 && state.teamMembers.every((member) => member.name.trim().length > 0);
-  return (
-    <Screen
-      eyebrow="Step 1"
-      title="Build your crew"
-      instruction="Add four names."
-      className="team-setup-screen"
-      footer={<PrimaryButton disabled={!ready} onClick={() => dispatch({ type: "NEXT_STAGE" })}>Meet the dangers</PrimaryButton>}
-    >
-      <label className="team-name-field">
-        <span>Team name</span>
-        <input
-          value={state.teamName}
-          onChange={(event) => dispatch({ type: "SET_FIELD", field: "teamName", value: event.target.value.slice(0, 24) })}
-          placeholder="The Bright Sparks"
-          data-testid="team-name"
-          autoComplete="off"
-        />
-      </label>
-      <div className="player-grid">
-        {state.teamMembers.map((member, index) => {
-          const role = ROLES[index];
-          return (
-            <div className="player-card" key={role.id} style={{ "--role-color": role.color } as React.CSSProperties}>
-              <div className="avatar-picker">
-                <button
-                  type="button"
-                  className="avatar-button"
-                  aria-label={`Change ${role.label} avatar`}
-                  onClick={() => {
-                    const current = AVATARS.indexOf(member.avatar);
-                    dispatch({ type: "SET_TEAM_MEMBER", index, field: "avatar", value: AVATARS[(current + 1) % AVATARS.length] });
-                  }}
-                >
-                  {member.avatar}
-                </button>
-                <span>{role.icon} {role.label}</span>
-              </div>
-              <input
-                aria-label={`${role.label} name`}
-                data-testid={`player-name-${index}`}
-                value={member.name}
-                onChange={(event) => dispatch({ type: "SET_TEAM_MEMBER", index, field: "name", value: event.target.value.slice(0, 16) })}
-                placeholder={`Player ${index + 1}`}
-                autoComplete="off"
-              />
-            </div>
-          );
-        })}
-      </div>
-    </Screen>
   );
 }
 
@@ -539,7 +484,7 @@ export function CoSignScreen() {
                 onClick={() => dispatch({ type: "TOGGLE_COSIGN", index })}
                 data-testid={`cosign-${index}`}
               >
-                <span>{member.avatar}</span>
+                <MemberAvatar member={member} size="small" />
                 <div><b>{member.name}</b><small>{role?.label}</small></div>
                 <i>{state.coSignState[index] ? "✓" : "Tap"}</i>
               </button>

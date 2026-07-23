@@ -155,13 +155,50 @@ export const DANGERS: Danger[] = [
 ];
 
 export const ROLES = [
-  { id: "captain", label: "Captain", icon: "🧭", color: "#ff7b69" },
-  { id: "writer", label: "Writer", icon: "✏️", color: "#8f78ff" },
-  { id: "designer", label: "Designer", icon: "🎨", color: "#2ab7a9" },
-  { id: "tester", label: "Tester", icon: "🔎", color: "#f1a62b" },
+  {
+    id: "researcher",
+    label: "Researcher",
+    shortLabel: "Researcher",
+    icon: "🔎",
+    color: "#ff7b69",
+    description: "Pick the danger.",
+  },
+  {
+    id: "writer",
+    label: "Writer",
+    shortLabel: "Writer",
+    icon: "✏️",
+    color: "#8f78ff",
+    description: "Build the message.",
+  },
+  {
+    id: "designer",
+    label: "Designer",
+    shortLabel: "Designer",
+    icon: "◫",
+    color: "#2ab7a9",
+    description: "Make it easy to read.",
+  },
+  {
+    id: "test-runner",
+    label: "Reader-Test Runner",
+    shortLabel: "Test Runner",
+    icon: "◎",
+    color: "#f1a62b",
+    description: "Check what readers understood.",
+  },
 ];
 
-export const AVATARS = ["🐯", "🦊", "🐼", "🐸", "🦁", "🐙", "🐨", "🦄"];
+export const CARTOON_AVATARS = [
+  { id: "mika", label: "Mika", skin: "#8b563d", hair: "#201412", shirt: "#ff7b69", style: "puffs" },
+  { id: "ari", label: "Ari", skin: "#efc49c", hair: "#7b4b26", shirt: "#5b3df5", style: "crop" },
+  { id: "zoya", label: "Zoya", skin: "#c47f50", hair: "#251713", shirt: "#2ab7a9", style: "curls" },
+  { id: "leo", label: "Leo", skin: "#f6d2b6", hair: "#c07c3a", shirt: "#f1a62b", style: "sweep" },
+  { id: "nia", label: "Nia", skin: "#704536", hair: "#15100f", shirt: "#8f78ff", style: "braids" },
+  { id: "sam", label: "Sam", skin: "#d99b68", hair: "#40251a", shirt: "#ef637b", style: "wave" },
+  { id: "iman", label: "Iman", skin: "#f0bc91", hair: "#37221b", shirt: "#087f8c", style: "bob" },
+  { id: "kai", label: "Kai", skin: "#a86342", hair: "#111111", shirt: "#e09920", style: "bun" },
+];
 
 export const IDENTITIES = [
   { id: "spark", label: "Safety Spark", mark: "✦" },

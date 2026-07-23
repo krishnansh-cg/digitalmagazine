@@ -10,7 +10,7 @@ import {
   type Dispatch,
   type ReactNode,
 } from "react";
-import { AVATARS, ROLES } from "@/src/data/missionData";
+import { CARTOON_AVATARS, ROLES } from "@/src/data/missionData";
 import { STAGES, type StageId } from "@/src/config/stages";
 import type { GameState } from "@/src/game/types";
 
@@ -18,14 +18,20 @@ const STORAGE_KEY = "digital-magazine-mission-v1";
 
 const initialState: GameState = {
   currentStage: "intro",
-  teamMembers: ROLES.map((role, index) => ({
+  teamMembers: ROLES.map((role) => ({
     name: "",
     role: role.id,
-    avatar: AVATARS[index],
+    avatar: "",
+    avatarType: "",
+    confirmed: false,
+    selfieCaptures: 0,
   })),
   roles: ROLES.map((role) => role.id),
-  avatarChoices: AVATARS.slice(0, 4),
+  avatarChoices: [],
   teamName: "",
+  teamNameMode: "",
+  teamSetupIndex: 0,
+  teamSetupPhase: "members",
   reviewedDangers: [],
   selectedDanger: "",
   selectionReason: "",
@@ -54,7 +60,13 @@ const initialState: GameState = {
 
 type Action =
   | { type: "SET_FIELD"; field: keyof GameState; value: GameState[keyof GameState] }
-  | { type: "SET_TEAM_MEMBER"; index: number; field: "name" | "avatar"; value: string }
+  | {
+      type: "SET_TEAM_MEMBER";
+      index: number;
+      field: keyof GameState["teamMembers"][number];
+      value: GameState["teamMembers"][number][keyof GameState["teamMembers"][number]];
+    }
+  | { type: "CONFIRM_TEAM_MEMBER"; index: number }
   | { type: "TOGGLE_REVIEWED"; dangerId: string }
   | { type: "NEXT_STAGE" }
   | { type: "GO_STAGE"; stage: StageId }
@@ -85,12 +97,26 @@ function gameReducer(state: GameState, action: Action): GameState {
       return { ...state, [action.field]: action.value };
     case "SET_TEAM_MEMBER": {
       const teamMembers = state.teamMembers.map((member, index) =>
-        index === action.index ? { ...member, [action.field]: action.value } : member,
+        index === action.index
+          ? ({ ...member, [action.field]: action.value } as GameState["teamMembers"][number])
+          : member,
       );
       return {
         ...state,
         teamMembers,
         avatarChoices: teamMembers.map((member) => member.avatar),
+      };
+    }
+    case "CONFIRM_TEAM_MEMBER": {
+      const teamMembers = state.teamMembers.map((member, index) =>
+        index === action.index ? { ...member, confirmed: true } : member,
+      );
+      const isLastMember = action.index >= ROLES.length - 1;
+      return {
+        ...state,
+        teamMembers,
+        teamSetupIndex: isLastMember ? ROLES.length : action.index + 1,
+        teamSetupPhase: isLastMember ? "name" : "members",
       };
     }
     case "TOGGLE_REVIEWED":
@@ -190,14 +216,59 @@ function loadState(): GameState {
     if (!saved) return initialState;
     const parsed = JSON.parse(saved) as Partial<GameState>;
     const validStage = STAGES.some((stage) => stage.id === parsed.currentStage);
+    const savedMembers = Array.isArray(parsed.teamMembers) ? parsed.teamMembers : [];
+    const teamMembers = ROLES.map((role, index) => {
+      const saved = savedMembers[index];
+      const name = typeof saved?.name === "string" ? saved.name.slice(0, 16) : "";
+      const isSelfie = typeof saved?.avatar === "string" && saved.avatar.startsWith("data:image/");
+      const savedCartoon = CARTOON_AVATARS.some((avatar) => avatar.id === saved?.avatar)
+        ? saved?.avatar
+        : "";
+      const legacyCartoon = name && saved?.avatar && !savedCartoon
+        ? CARTOON_AVATARS[index].id
+        : "";
+      const avatar = isSelfie ? saved.avatar : savedCartoon || legacyCartoon;
+      const avatarType = isSelfie ? "selfie" : avatar ? "cartoon" : "";
+      return {
+        name,
+        role: role.id,
+        avatar,
+        avatarType,
+        confirmed: typeof saved?.confirmed === "boolean" ? saved.confirmed : Boolean(name),
+        selfieCaptures:
+          typeof saved?.selfieCaptures === "number"
+            ? Math.min(saved.selfieCaptures, 2)
+            : isSelfie
+              ? 1
+              : 0,
+      } satisfies GameState["teamMembers"][number];
+    });
+    const currentStage = validStage ? (parsed.currentStage as StageId) : "intro";
+    const allConfirmed = teamMembers.every((member) => member.confirmed);
+    const firstOpenMember = teamMembers.findIndex((member) => !member.confirmed);
+    const restoredPhase =
+      parsed.teamSetupPhase ??
+      (currentStage !== "intro" && currentStage !== "team"
+        ? "ready"
+        : allConfirmed
+          ? parsed.teamName
+            ? "ready"
+            : "name"
+          : "members");
     return {
       ...initialState,
       ...parsed,
-      currentStage: validStage ? (parsed.currentStage as StageId) : "intro",
-      teamMembers:
-        Array.isArray(parsed.teamMembers) && parsed.teamMembers.length === 4
-          ? parsed.teamMembers
-          : initialState.teamMembers,
+      currentStage,
+      teamMembers,
+      roles: ROLES.map((role) => role.id),
+      avatarChoices: teamMembers.map((member) => member.avatar),
+      teamSetupIndex:
+        typeof parsed.teamSetupIndex === "number"
+          ? Math.min(Math.max(parsed.teamSetupIndex, 0), ROLES.length)
+          : firstOpenMember === -1
+            ? ROLES.length
+            : firstOpenMember,
+      teamSetupPhase: restoredPhase,
       coSignState:
         Array.isArray(parsed.coSignState) && parsed.coSignState.length === 4
           ? parsed.coSignState
