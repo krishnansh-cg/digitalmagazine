@@ -9,6 +9,7 @@ export function MagazinePreview({ state, mini = false, revised = false }: { stat
   const safe = danger.safeActions.find((item) => item.id === state.safeActionChoice)?.label ?? "Pick a safe step.";
   const why = danger.whyChoices.find((item) => item.id === state.whyItHelpsChoice)?.label ?? "Show why it helps.";
   const unsafe = danger.unsafeParts.find((item) => item.id === state.unsafePartChoice)?.label ?? danger.scene;
+  const happened = danger.scenarios.find((item) => item.id === state.storyChoices[0])?.label ?? danger.scene;
   const safeText = revised && state.revisedArea === "safe-step" ? state.afterState : safe;
 
   return (
@@ -25,6 +26,10 @@ export function MagazinePreview({ state, mini = false, revised = false }: { stat
           <h3>{danger.title}</h3>
         </div>
         <span className="magazine-mascot" aria-hidden="true">{mascot.icon}</span>
+      </div>
+      <div className="magazine-happened">
+        <span aria-hidden="true">💬</span>
+        {happened}
       </div>
       <div className="magazine-steps">
         <div className="mag-step mag-unsafe"><b>1</b><span>{unsafe}</span></div>

@@ -6,7 +6,6 @@ import { MagazinePreview } from "@/src/components/MagazinePreview";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { SwiftyPrompt } from "@/src/components/SwiftyPrompt";
 import {
-  DANGERS,
   IDENTITIES,
   LAYOUTS,
   MASCOTS,
@@ -17,6 +16,7 @@ import {
 } from "@/src/data/missionData";
 import { useMission } from "@/src/hooks/useMission";
 import { MemberAvatar } from "@/src/components/CartoonAvatar";
+import { DangerScreen, MessageScreen } from "@/src/screens/CreateScreens";
 import { TeamSetupScreen } from "@/src/screens/TeamSetupScreen";
 
 function Screen({
@@ -101,80 +101,6 @@ export function IntroScreen() {
         <span className="spark spark-c">◆</span>
       </div>
     </section>
-  );
-}
-
-export function DangerScreen() {
-  const { state, dispatch } = useMission();
-  const selected = DANGERS.find((danger) => danger.id === state.selectedDanger);
-  return (
-    <Screen
-      eyebrow="Choose your story"
-      title="Pick a danger"
-      instruction="Tap one to explore."
-      footer={<PrimaryButton disabled={!selected || !state.selectionReason} onClick={() => dispatch({ type: "NEXT_STAGE" })}>Build the message</PrimaryButton>}
-    >
-      <div className="danger-grid">
-        {DANGERS.map((danger) => (
-          <button
-            key={danger.id}
-            type="button"
-            className={`danger-card ${state.selectedDanger === danger.id ? "is-selected" : ""}`}
-            style={{ "--danger-color": danger.color } as React.CSSProperties}
-            onClick={() => dispatch({ type: "TOGGLE_REVIEWED", dangerId: danger.id })}
-            data-testid={`danger-${danger.id}`}
-          >
-            <span className="danger-icon" aria-hidden="true">{danger.icon}</span>
-            <strong>{danger.title}</strong>
-            <span>{danger.scene}</span>
-            <i>{state.reviewedDangers.includes(danger.id) ? "Seen ✓" : "Look"}</i>
-          </button>
-        ))}
-      </div>
-      {selected ? (
-        <div className="reason-panel">
-          <b>Why this one?</b>
-          <ChoiceGrid
-            choices={selected.reasons}
-            value={state.selectionReason}
-            compact
-            onChange={(value) => dispatch({ type: "SET_FIELD", field: "selectionReason", value })}
-          />
-        </div>
-      ) : null}
-    </Screen>
-  );
-}
-
-export function MessageScreen() {
-  const { state, danger, dispatch } = useMission();
-  const complete = state.unsafePartChoice && state.safeActionChoice && state.whyItHelpsChoice;
-  const lanes = [
-    { number: "1", title: "What is unsafe?", field: "unsafePartChoice" as const, choices: danger.unsafeParts },
-    { number: "2", title: "What is safer?", field: "safeActionChoice" as const, choices: danger.safeActions },
-    { number: "3", title: "Why does it help?", field: "whyItHelpsChoice" as const, choices: danger.whyChoices },
-  ];
-  return (
-    <Screen
-      eyebrow="Your safety message"
-      title="Build the message"
-      instruction="Choose one in each row."
-      footer={<PrimaryButton disabled={!complete} onClick={() => dispatch({ type: "NEXT_STAGE" })}>Style the magazine</PrimaryButton>}
-    >
-      <div className="message-builder">
-        {lanes.map((lane) => (
-          <div className="message-lane" key={lane.field}>
-            <div className="lane-title"><span>{lane.number}</span><b>{lane.title}</b></div>
-            <ChoiceGrid
-              choices={lane.choices}
-              value={state[lane.field]}
-              compact
-              onChange={(value) => dispatch({ type: "SET_FIELD", field: lane.field, value })}
-            />
-          </div>
-        ))}
-      </div>
-    </Screen>
   );
 }
 

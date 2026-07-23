@@ -10,7 +10,7 @@ import {
   type Dispatch,
   type ReactNode,
 } from "react";
-import { CARTOON_AVATARS, ROLES } from "@/src/data/missionData";
+import { CARTOON_AVATARS, DANGERS, ROLES } from "@/src/data/missionData";
 import { STAGES, type StageId } from "@/src/config/stages";
 import type { GameState } from "@/src/game/types";
 
@@ -67,7 +67,8 @@ type Action =
       value: GameState["teamMembers"][number][keyof GameState["teamMembers"][number]];
     }
   | { type: "CONFIRM_TEAM_MEMBER"; index: number }
-  | { type: "TOGGLE_REVIEWED"; dangerId: string }
+  | { type: "REVIEW_DANGER"; dangerId: string }
+  | { type: "SELECT_DANGER"; dangerId: string }
   | { type: "NEXT_STAGE" }
   | { type: "GO_STAGE"; stage: StageId }
   | { type: "START_READER" }
@@ -119,15 +120,25 @@ function gameReducer(state: GameState, action: Action): GameState {
         teamSetupPhase: isLastMember ? "name" : "members",
       };
     }
-    case "TOGGLE_REVIEWED":
+    case "REVIEW_DANGER":
       return {
         ...state,
         reviewedDangers: state.reviewedDangers.includes(action.dangerId)
           ? state.reviewedDangers
           : [...state.reviewedDangers, action.dangerId],
-        selectedDanger: action.dangerId,
-        selectionReason: state.selectedDanger === action.dangerId ? state.selectionReason : "",
       };
+    case "SELECT_DANGER":
+      return state.selectedDanger === action.dangerId
+        ? state
+        : {
+            ...state,
+            selectedDanger: action.dangerId,
+            selectionReason: "",
+            storyChoices: [],
+            unsafePartChoice: "",
+            safeActionChoice: "",
+            whyItHelpsChoice: "",
+          };
     case "NEXT_STAGE":
       return { ...state, currentStage: nextStage(state.currentStage) };
     case "GO_STAGE":
@@ -216,6 +227,7 @@ function loadState(): GameState {
     if (!saved) return initialState;
     const parsed = JSON.parse(saved) as Partial<GameState>;
     const validStage = STAGES.some((stage) => stage.id === parsed.currentStage);
+    const currentStage = validStage ? (parsed.currentStage as StageId) : "intro";
     const savedMembers = Array.isArray(parsed.teamMembers) ? parsed.teamMembers : [];
     const teamMembers = ROLES.map((role, index) => {
       const saved = savedMembers[index];
@@ -243,7 +255,77 @@ function loadState(): GameState {
               : 0,
       } satisfies GameState["teamMembers"][number];
     });
-    const currentStage = validStage ? (parsed.currentStage as StageId) : "intro";
+    const legacyDangerMap: Record<string, string> = {
+      "password-ask": "shared-password",
+      "prize-link": "game-chat-link",
+      "photo-request": "personal-details",
+      "mean-message": "online-meet",
+    };
+    const dangerIds = new Set(DANGERS.map((danger) => danger.id));
+    const rawSelectedDanger =
+      typeof parsed.selectedDanger === "string" ? parsed.selectedDanger : "";
+    const selectedDanger = dangerIds.has(rawSelectedDanger)
+      ? rawSelectedDanger
+      : legacyDangerMap[rawSelectedDanger] ?? "";
+    const selectedDangerData = DANGERS.find((danger) => danger.id === selectedDanger);
+    const pastMessage =
+      STAGES.findIndex((stage) => stage.id === currentStage) >
+      STAGES.findIndex((stage) => stage.id === "message");
+    const firstCorrectId = (choices: Array<{ id: string; correct?: boolean }>) =>
+      choices.find((choice) => choice.correct)?.id ?? "";
+    const validChoice = (
+      choices: Array<{ id: string }>,
+      value: unknown,
+      fallback = "",
+    ) =>
+      typeof value === "string" && choices.some((choice) => choice.id === value)
+        ? value
+        : fallback;
+    const parsedStoryChoice = Array.isArray(parsed.storyChoices)
+      ? parsed.storyChoices[0]
+      : "";
+    const storyChoice = selectedDangerData
+      ? validChoice(
+          selectedDangerData.scenarios,
+          parsedStoryChoice,
+          pastMessage ? selectedDangerData.scenarios[0]?.id ?? "" : "",
+        )
+      : "";
+    const unsafePartChoice = selectedDangerData
+      ? validChoice(
+          selectedDangerData.unsafeParts,
+          parsed.unsafePartChoice,
+          pastMessage ? firstCorrectId(selectedDangerData.unsafeParts) : "",
+        )
+      : "";
+    const safeActionChoice = selectedDangerData
+      ? validChoice(
+          selectedDangerData.safeActions,
+          parsed.safeActionChoice,
+          pastMessage ? firstCorrectId(selectedDangerData.safeActions) : "",
+        )
+      : "";
+    const whyItHelpsChoice = selectedDangerData
+      ? validChoice(
+          selectedDangerData.whyChoices,
+          parsed.whyItHelpsChoice,
+          pastMessage ? firstCorrectId(selectedDangerData.whyChoices) : "",
+        )
+      : "";
+    const reviewedDangers = Array.from(
+      new Set(
+        (Array.isArray(parsed.reviewedDangers) ? parsed.reviewedDangers : [])
+          .map((dangerId) => legacyDangerMap[dangerId] ?? dangerId)
+          .filter((dangerId) => dangerIds.has(dangerId)),
+      ),
+    );
+    const rawReason = typeof parsed.selectionReason === "string" ? parsed.selectionReason : "";
+    const selectionReason =
+      ["easy", "harm", "hidden"].includes(rawReason) || rawReason.startsWith("own:")
+        ? rawReason
+        : selectedDanger
+          ? "easy"
+          : "";
     const allConfirmed = teamMembers.every((member) => member.confirmed);
     const firstOpenMember = teamMembers.findIndex((member) => !member.confirmed);
     const restoredPhase =
@@ -262,6 +344,13 @@ function loadState(): GameState {
       teamMembers,
       roles: ROLES.map((role) => role.id),
       avatarChoices: teamMembers.map((member) => member.avatar),
+      reviewedDangers,
+      selectedDanger,
+      selectionReason,
+      storyChoices: storyChoice ? [storyChoice] : [],
+      unsafePartChoice,
+      safeActionChoice,
+      whyItHelpsChoice,
       teamSetupIndex:
         typeof parsed.teamSetupIndex === "number"
           ? Math.min(Math.max(parsed.teamSetupIndex, 0), ROLES.length)
