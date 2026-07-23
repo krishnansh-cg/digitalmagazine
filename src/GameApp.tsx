@@ -1,7 +1,8 @@
 "use client";
 
 import { AppShell, ScreenTransition } from "@/src/components/AppShell";
-import { GameProvider, useGame } from "@/src/game/gameState";
+import { useGame } from "@/src/game/gameContext";
+import { GameProvider } from "@/src/game/gameState";
 import { SCREEN_MAP } from "@/src/screens/GameScreens";
 
 function Mission() {

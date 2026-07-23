@@ -1,5 +1,5 @@
 import { DANGERS } from "@/src/data/missionData";
-import { useGame } from "@/src/game/gameState";
+import { useGame } from "@/src/game/gameContext";
 
 export function useMission() {
   const game = useGame();

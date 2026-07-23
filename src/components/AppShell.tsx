@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { STAGES } from "@/src/config/stages";
 import { ROLES } from "@/src/data/missionData";
-import { useGame } from "@/src/game/gameState";
+import { useGame } from "@/src/game/gameContext";
 import { MemberAvatar } from "@/src/components/CartoonAvatar";
 
 export function TopBar({ onReset }: { onReset: () => void }) {
