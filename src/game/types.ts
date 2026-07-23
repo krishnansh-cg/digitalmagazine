@@ -14,12 +14,16 @@ export type ReaderEvidence = {
   wasCorrect: boolean;
   seconds: number;
   missedArea: string;
+  layoutConsequence: LayoutConsequence;
 } | null;
 
 export type RetestResult = {
   response: string;
   wasCorrect: boolean;
 } | null;
+
+export type LayoutConsequence = "" | "clear" | "small" | "scroll";
+export type LayoutResponse = "" | "yes" | "small" | "scroll";
 
 export type GameState = {
   currentStage: StageId;
@@ -41,6 +45,8 @@ export type GameState = {
   palette: string;
   mascotOrIcon: string;
   layout: string;
+  layoutResponse: LayoutResponse;
+  layoutConsequence: LayoutConsequence;
   readerResponse: string;
   readerEvidence: ReaderEvidence;
   readerStartedAt: number | null;

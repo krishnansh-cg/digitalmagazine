@@ -2,14 +2,10 @@
 
 import { useState } from "react";
 import { ChoiceCard } from "@/src/components/ChoiceCard";
-import { MagazinePreview } from "@/src/components/MagazinePreview";
+import { ChromebookPreview } from "@/src/components/MagazinePreview";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { SwiftyPrompt } from "@/src/components/SwiftyPrompt";
 import {
-  IDENTITIES,
-  LAYOUTS,
-  MASCOTS,
-  PALETTES,
   REFLECTIONS,
   ROLES,
   type Choice,
@@ -17,6 +13,7 @@ import {
 import { useMission } from "@/src/hooks/useMission";
 import { MemberAvatar } from "@/src/components/CartoonAvatar";
 import { DangerScreen, MessageScreen } from "@/src/screens/CreateScreens";
+import { LayoutLabScreen } from "@/src/screens/LayoutLabScreen";
 import { TeamSetupScreen } from "@/src/screens/TeamSetupScreen";
 
 function Screen({
@@ -104,81 +101,30 @@ export function IntroScreen() {
   );
 }
 
-export function IdentityScreen() {
-  const { state, dispatch } = useMission();
-  const complete = state.magazineIdentity && state.palette && state.mascotOrIcon && state.layout;
-  return (
-    <Screen
-      eyebrow="Make it yours"
-      title="Choose a look"
-      instruction="Pick one from each row."
-      className="identity-screen"
-      footer={<PrimaryButton disabled={!complete} onClick={() => dispatch({ type: "NEXT_STAGE" })}>Preview magazine</PrimaryButton>}
-    >
-      <div className="identity-layout">
-        <div className="style-controls">
-          <StyleRow label="Name">
-            {IDENTITIES.map((item) => (
-              <button key={item.id} className={state.magazineIdentity === item.id ? "active" : ""} onClick={() => dispatch({ type: "SET_FIELD", field: "magazineIdentity", value: item.id })} data-testid={`identity-${item.id}`}>
-                <span>{item.mark}</span>{item.label}
-              </button>
-            ))}
-          </StyleRow>
-          <StyleRow label="Colors">
-            {PALETTES.map((item) => (
-              <button key={item.id} className={state.palette === item.id ? "active" : ""} onClick={() => dispatch({ type: "SET_FIELD", field: "palette", value: item.id })} data-testid={`palette-${item.id}`}>
-                <span className="palette-dots">{item.colors.map((color) => <i key={color} style={{ background: color }} />)}</span>{item.label}
-              </button>
-            ))}
-          </StyleRow>
-          <StyleRow label="Buddy">
-            {MASCOTS.map((item) => (
-              <button key={item.id} className={state.mascotOrIcon === item.id ? "active" : ""} onClick={() => dispatch({ type: "SET_FIELD", field: "mascotOrIcon", value: item.id })} data-testid={`mascot-${item.id}`}>
-                <span>{item.icon}</span>{item.label}
-              </button>
-            ))}
-          </StyleRow>
-          <StyleRow label="Layout">
-            {LAYOUTS.map((item) => (
-              <button key={item.id} className={state.layout === item.id ? "active" : ""} onClick={() => dispatch({ type: "SET_FIELD", field: "layout", value: item.id })} data-testid={`layout-${item.id}`}>
-                <span className={`layout-mark mark-${item.id}`}><i /><i /></span>{item.label}
-              </button>
-            ))}
-          </StyleRow>
-        </div>
-        <MagazinePreview state={state} mini />
-      </div>
-    </Screen>
-  );
-}
-
-function StyleRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="style-row">
-      <b>{label}</b>
-      <div>{children}</div>
-    </div>
-  );
-}
-
 export function PublishScreen() {
   const { state, dispatch } = useMission();
   const [published, setPublished] = useState(false);
   return (
     <Screen
-      eyebrow="Your first edition"
+      eyebrow="Magazine studio"
       title={published ? "Magazine ready!" : "Ready to publish?"}
-      instruction={published ? "Pass the device to another team." : "Check your safety steps."}
+      instruction={published ? "Reader Lab is next." : "Find the safe step."}
       className="publish-screen"
       footer={
         published
-          ? <PrimaryButton onClick={() => dispatch({ type: "NEXT_STAGE" })}>Partner handoff</PrimaryButton>
+          ? <PrimaryButton onClick={() => dispatch({ type: "NEXT_STAGE" })}>PASS TO READERS</PrimaryButton>
           : <PrimaryButton onClick={() => setPublished(true)} icon="↗">Publish</PrimaryButton>
       }
     >
       <div className={`publish-stage ${published ? "is-published" : ""}`}>
-        <MagazinePreview state={state} />
-        {published ? <div className="published-stamp">PUBLISHED<br /><small>Nice work!</small></div> : null}
+        <div className="publish-device">
+          <ChromebookPreview state={state} />
+          {published ? <div className="published-stamp">READY<br /><small>Readers next</small></div> : null}
+        </div>
+        <div className="reader-lab-target" aria-hidden={!published}>
+          <span>👀</span>
+          <b>Reader Lab</b>
+        </div>
       </div>
     </Screen>
   );
@@ -196,7 +142,7 @@ export function HandoffScreen() {
     >
       <div className="handoff-visual">
         <div className="device-card">
-          <MagazinePreview state={state} mini />
+          <ChromebookPreview state={state} compact />
         </div>
         <div className="handoff-arrow"><span>→</span></div>
         <div className="reader-team">
@@ -230,7 +176,7 @@ export function ReaderScreen() {
       }
     >
       <div className="reader-layout">
-        <MagazinePreview state={state} mini />
+        <ChromebookPreview state={state} compact />
         <ChoiceGrid choices={danger.readerChoices} value={state.readerResponse} onChange={(value) => dispatch({ type: "SET_FIELD", field: "readerResponse", value })} />
       </div>
     </Screen>
@@ -240,6 +186,13 @@ export function ReaderScreen() {
 export function EvidenceScreen() {
   const { state, dispatch } = useMission();
   const evidence = state.readerEvidence;
+  const evidenceMessage = evidence?.wasCorrect
+    ? "The safe step worked."
+    : evidence?.layoutConsequence === "small"
+      ? "The safe step looked too small."
+      : evidence?.layoutConsequence === "scroll"
+        ? "Readers had to scroll."
+        : "The safe step was hard to spot.";
   return (
     <Screen
       eyebrow="Reader evidence"
@@ -253,7 +206,7 @@ export function EvidenceScreen() {
         <EvidenceCard icon="◎" label="Missed area" value={evidence?.missedArea ?? "Safe step"} tone={evidence?.wasCorrect ? "good" : "warn"} />
       </div>
       <SwiftyPrompt tone={evidence?.wasCorrect ? "good" : "warn"}>
-        {evidence?.wasCorrect ? "The safe step worked." : "The safe step was hard to spot."}
+        {evidenceMessage}
       </SwiftyPrompt>
     </Screen>
   );
@@ -363,7 +316,7 @@ export function RetestScreen() {
       footer={<PrimaryButton disabled={!choice} onClick={() => choice && dispatch({ type: "RECORD_RETEST", response: choice.id, wasCorrect: Boolean(choice.correct) })}>See the result</PrimaryButton>}
     >
       <div className="reader-layout">
-        <MagazinePreview state={state} mini revised />
+        <ChromebookPreview state={state} compact revised />
         <ChoiceGrid choices={danger.readerChoices} value={answer} onChange={setAnswer} />
       </div>
     </Screen>
@@ -449,7 +402,7 @@ export const SCREEN_MAP = {
   team: TeamSetupScreen,
   danger: DangerScreen,
   message: MessageScreen,
-  identity: IdentityScreen,
+  identity: LayoutLabScreen,
   publish: PublishScreen,
   handoff: HandoffScreen,
   reader: ReaderScreen,

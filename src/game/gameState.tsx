@@ -10,9 +10,23 @@ import {
   type Dispatch,
   type ReactNode,
 } from "react";
-import { CARTOON_AVATARS, DANGERS, ROLES } from "@/src/data/missionData";
+import {
+  CARTOON_AVATARS,
+  DANGERS,
+  LAYOUTS,
+  MASCOTS,
+  PALETTES,
+  ROLES,
+  getExpectedLayoutResponse,
+  getMagazineTitles,
+  getReaderMissedArea,
+} from "@/src/data/missionData";
 import { STAGES, type StageId } from "@/src/config/stages";
-import type { GameState } from "@/src/game/types";
+import type {
+  GameState,
+  LayoutConsequence,
+  LayoutResponse,
+} from "@/src/game/types";
 
 const STORAGE_KEY = "digital-magazine-mission-v1";
 
@@ -43,6 +57,8 @@ const initialState: GameState = {
   palette: "",
   mascotOrIcon: "",
   layout: "",
+  layoutResponse: "",
+  layoutConsequence: "",
   readerResponse: "",
   readerEvidence: null,
   readerStartedAt: null,
@@ -69,6 +85,7 @@ type Action =
   | { type: "CONFIRM_TEAM_MEMBER"; index: number }
   | { type: "REVIEW_DANGER"; dangerId: string }
   | { type: "SELECT_DANGER"; dangerId: string }
+  | { type: "SELECT_LAYOUT"; layoutId: string }
   | { type: "NEXT_STAGE" }
   | { type: "GO_STAGE"; stage: StageId }
   | { type: "START_READER" }
@@ -138,7 +155,23 @@ function gameReducer(state: GameState, action: Action): GameState {
             unsafePartChoice: "",
             safeActionChoice: "",
             whyItHelpsChoice: "",
+            magazineIdentity: "",
+            palette: "",
+            mascotOrIcon: "",
+            layout: "",
+            layoutResponse: "",
+            layoutConsequence: "",
           };
+    case "SELECT_LAYOUT": {
+      const layout = LAYOUTS.find((item) => item.id === action.layoutId);
+      if (!layout) return state;
+      return {
+        ...state,
+        layout: layout.id,
+        layoutResponse: "",
+        layoutConsequence: layout.consequence,
+      };
+    }
     case "NEXT_STAGE":
       return { ...state, currentStage: nextStage(state.currentStage) };
     case "GO_STAGE":
@@ -155,6 +188,10 @@ function gameReducer(state: GameState, action: Action): GameState {
       const seconds = state.readerStartedAt
         ? Math.max(1, Math.round((Date.now() - state.readerStartedAt) / 1000))
         : 1;
+      const missedArea = getReaderMissedArea(
+        action.wasCorrect,
+        state.layoutConsequence,
+      );
       return {
         ...state,
         readerResponse: action.response,
@@ -162,7 +199,8 @@ function gameReducer(state: GameState, action: Action): GameState {
           choiceLabel: action.choiceLabel,
           wasCorrect: action.wasCorrect,
           seconds,
-          missedArea: action.wasCorrect ? "Nothing" : "Safe step",
+          missedArea,
+          layoutConsequence: state.layoutConsequence,
         },
         currentStage: "evidence",
       };
@@ -326,6 +364,62 @@ function loadState(): GameState {
         : selectedDanger
           ? "easy"
           : "";
+    const pastIdentity =
+      STAGES.findIndex((stage) => stage.id === currentStage) >
+      STAGES.findIndex((stage) => stage.id === "identity");
+    const titleOptions = getMagazineTitles(selectedDanger);
+    const legacyTitleMap: Record<string, string> = {
+      spark: titleOptions[0]?.id ?? "",
+      zoom: titleOptions[1]?.id ?? "",
+      crew: titleOptions[2]?.id ?? "",
+    };
+    const rawIdentity =
+      typeof parsed.magazineIdentity === "string" ? parsed.magazineIdentity : "";
+    const magazineIdentity = rawIdentity.startsWith("custom:")
+      ? `custom:${rawIdentity.slice("custom:".length, "custom:".length + 18)}`
+      : titleOptions.some((title) => title.id === rawIdentity)
+        ? rawIdentity
+        : legacyTitleMap[rawIdentity] || (pastIdentity ? titleOptions[0]?.id ?? "" : "");
+    const palette = PALETTES.some((item) => item.id === parsed.palette)
+      ? parsed.palette ?? ""
+      : pastIdentity
+        ? PALETTES[0].id
+        : "";
+    const rawMascot = parsed.mascotOrIcon === "star" ? "spark" : parsed.mascotOrIcon;
+    const mascotOrIcon = MASCOTS.some((item) => item.id === rawMascot)
+      ? rawMascot ?? ""
+      : pastIdentity
+        ? MASCOTS[0].id
+        : "";
+    const legacyLayoutMap: Record<string, string> = {
+      steps: "split-spotlight",
+      split: "split-spotlight",
+      story: "hero-story",
+    };
+    const rawLayout =
+      typeof parsed.layout === "string"
+        ? legacyLayoutMap[parsed.layout] ?? parsed.layout
+        : "";
+    const layoutData =
+      LAYOUTS.find((item) => item.id === rawLayout) ??
+      (pastIdentity ? LAYOUTS[0] : undefined);
+    const layout = layoutData?.id ?? "";
+    const layoutConsequence: LayoutConsequence = layoutData?.consequence ?? "";
+    const expectedLayoutResponse: LayoutResponse =
+      getExpectedLayoutResponse(layoutConsequence);
+    const layoutResponse: LayoutResponse = ["yes", "small", "scroll"].includes(
+      parsed.layoutResponse ?? "",
+    )
+      ? (parsed.layoutResponse as LayoutResponse)
+      : pastIdentity
+        ? expectedLayoutResponse
+        : "";
+    const readerEvidence = parsed.readerEvidence
+      ? {
+          ...parsed.readerEvidence,
+          layoutConsequence,
+        }
+      : null;
     const allConfirmed = teamMembers.every((member) => member.confirmed);
     const firstOpenMember = teamMembers.findIndex((member) => !member.confirmed);
     const restoredPhase =
@@ -351,6 +445,13 @@ function loadState(): GameState {
       unsafePartChoice,
       safeActionChoice,
       whyItHelpsChoice,
+      magazineIdentity,
+      palette,
+      mascotOrIcon,
+      layout,
+      layoutResponse,
+      layoutConsequence,
+      readerEvidence,
       teamSetupIndex:
         typeof parsed.teamSetupIndex === "number"
           ? Math.min(Math.max(parsed.teamSetupIndex, 0), ROLES.length)

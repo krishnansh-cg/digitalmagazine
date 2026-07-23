@@ -225,29 +225,83 @@ export const CARTOON_AVATARS = [
   { id: "kai", label: "Kai", skin: "#a86342", hair: "#111111", shirt: "#e09920", style: "bun" },
 ];
 
-export const IDENTITIES = [
-  { id: "spark", label: "Safety Spark", mark: "✦" },
-  { id: "zoom", label: "Zoom Zine", mark: "⚡" },
-  { id: "crew", label: "Smart Crew", mark: "◆" },
-];
+export const MAGAZINE_TITLES: Record<string, Array<{ id: string; label: string; mark: string }>> = {
+  "shared-password": [
+    { id: "password-power", label: "Password Power", mark: "🔑" },
+    { id: "lock-it-up", label: "Lock It Up", mark: "🔒" },
+    { id: "secret-safe", label: "Secret Safe", mark: "✦" },
+  ],
+  "game-chat-link": [
+    { id: "link-check", label: "Link Check", mark: "🔗" },
+    { id: "click-smart", label: "Click Smart", mark: "⚡" },
+    { id: "game-link-guard", label: "Game Link Guard", mark: "🛡️" },
+  ],
+  "personal-details": [
+    { id: "keep-it-private", label: "Keep It Private", mark: "🔒" },
+    { id: "private-power", label: "Private Power", mark: "✦" },
+    { id: "share-smart", label: "Share Smart", mark: "💬" },
+  ],
+  "online-meet": [
+    { id: "meet-safe-news", label: "Meet-Safe News", mark: "📍" },
+    { id: "friend-check", label: "Friend Check", mark: "🔎" },
+    { id: "pause-and-tell", label: "Pause and Tell", mark: "🛑" },
+  ],
+};
 
 export const PALETTES = [
-  { id: "berry", label: "Berry", colors: ["#5b3df5", "#ff7b69", "#fff3dd"] },
-  { id: "ocean", label: "Ocean", colors: ["#087f8c", "#4cc9b0", "#e9fbf7"] },
-  { id: "sunny", label: "Sunny", colors: ["#f0a51a", "#f65c78", "#fff5c8"] },
+  { id: "berry", label: "Berry", colors: ["#4a2bd6", "#e45769", "#fff6e8"] },
+  { id: "ocean", label: "Ocean", colors: ["#075f6a", "#2ab7a9", "#ecfaf7"] },
+  { id: "sunny", label: "Sunny", colors: ["#6b3d00", "#ef6d4d", "#fff7ce"] },
 ];
 
 export const MASCOTS = [
-  { id: "swift", label: "Swifty", icon: "🕊️" },
+  { id: "swift", label: "Swift", icon: "🕊️" },
   { id: "shield", label: "Shield", icon: "🛡️" },
-  { id: "star", label: "Star", icon: "⭐" },
+  { id: "spark", label: "Spark", icon: "✦" },
 ];
 
 export const LAYOUTS = [
-  { id: "steps", label: "Big steps" },
-  { id: "story", label: "Story first" },
-  { id: "split", label: "Side by side" },
-];
+  { id: "split-spotlight", label: "Split Spotlight", consequence: "clear" },
+  { id: "hero-story", label: "Hero Story", consequence: "small" },
+  { id: "story-scroll", label: "Story Scroll", consequence: "scroll" },
+] as const;
+
+export function getLayoutConsequence(layoutId: string) {
+  return LAYOUTS.find((layout) => layout.id === layoutId)?.consequence ?? "";
+}
+
+export function getExpectedLayoutResponse(
+  consequence: "" | "clear" | "small" | "scroll",
+) {
+  if (consequence === "small") return "small";
+  if (consequence === "scroll") return "scroll";
+  if (consequence === "clear") return "yes";
+  return "";
+}
+
+export function getReaderMissedArea(
+  wasCorrect: boolean,
+  consequence: "" | "clear" | "small" | "scroll",
+) {
+  if (wasCorrect) return "Nothing";
+  if (consequence === "small") return "Safe step looked small";
+  if (consequence === "scroll") return "Safe step was lower down";
+  return "Safe step";
+}
+
+export function getMagazineTitles(dangerId: string) {
+  return MAGAZINE_TITLES[dangerId] ?? MAGAZINE_TITLES["game-chat-link"];
+}
+
+export function getMagazineTitle(dangerId: string, identity: string) {
+  if (identity.startsWith("custom:")) return identity.slice("custom:".length);
+  return getMagazineTitles(dangerId).find((title) => title.id === identity)?.label ?? "Safety News";
+}
+
+export function getMagazineMark(dangerId: string, identity: string) {
+  if (identity.startsWith("custom:")) return "✎";
+  return getMagazineTitles(dangerId).find((title) => title.id === identity)?.mark ?? "✦";
+}
 
 export const REFLECTIONS = [
   { id: "test", label: "Testing showed the problem.", icon: "🔎" },
