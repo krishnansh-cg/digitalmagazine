@@ -18,6 +18,7 @@ export type ReaderEvidence = {
   ease: ReaderEase;
   reason: string;
   primaryProblem: ReaderProblem;
+  strongestCardIndex: number;
   cards: ReaderEvidenceCard[];
 } | null;
 
@@ -42,6 +43,9 @@ export type ReaderProblem =
   | "words-problem"
   | "example-problem"
   | "layout-problem";
+export type RevisionArea = "" | "words" | "example" | "layout";
+export type RevisionPanelPosition = "" | "side" | "top";
+export type RevisionPanelSize = "" | "large" | "extra-large";
 
 export type GameState = {
   currentStage: StageId;
@@ -74,7 +78,13 @@ export type GameState = {
   diagnosisAttempts: string[];
   hintUse: number;
   selectedDiagnosis: string;
-  revisedArea: string;
+  selectedEvidenceCard: number | null;
+  revisedArea: RevisionArea;
+  revisionDraft: string;
+  revisionOption: string;
+  revisionTemplate: string;
+  revisionPanelPosition: RevisionPanelPosition;
+  revisionPanelSize: RevisionPanelSize;
   beforeState: string;
   afterState: string;
   retestResult: RetestResult;

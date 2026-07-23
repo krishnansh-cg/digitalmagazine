@@ -69,6 +69,7 @@ export function buildReaderEvidence(
     input.danger.readerChoices[0];
   const wasCorrect = Boolean(selected.correct);
   const primaryProblem = getPrimaryReaderProblem(input);
+  const strongestCardIndex = getStrongestEvidenceIndex(primaryProblem);
   const firstStatus: ReaderEvidenceCard["status"] = wasCorrect
     ? input.readerEase === "yes"
       ? "Got it"
@@ -102,8 +103,27 @@ export function buildReaderEvidence(
     ease: input.readerEase,
     reason: input.readerReason,
     primaryProblem,
+    strongestCardIndex,
     cards,
   };
+}
+
+export function getStrongestEvidenceIndex(problem: ReaderProblem) {
+  if (problem === "example-problem") return 0;
+  if (problem === "words-problem" || problem === "layout-problem") return 2;
+  return 0;
+}
+
+export function isDiagnosisSupported(
+  evidence: Exclude<ReaderEvidence, null>,
+  diagnosis: string,
+  evidenceCardIndex: number | null,
+) {
+  return (
+    evidence.primaryProblem !== "worked" &&
+    diagnosis === evidence.primaryProblem &&
+    evidenceCardIndex === evidence.strongestCardIndex
+  );
 }
 
 function buildEvidenceCards(

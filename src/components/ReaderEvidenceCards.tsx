@@ -1,0 +1,68 @@
+import type { ReaderEvidenceCard } from "@/src/game/types";
+
+export function ReaderEvidenceCards({
+  cards,
+  selectable = false,
+  selectedIndex = null,
+  strongestIndex = null,
+  pulseStrongest = false,
+  onSelect,
+  compact = false,
+}: {
+  cards: ReaderEvidenceCard[];
+  selectable?: boolean;
+  selectedIndex?: number | null;
+  strongestIndex?: number | null;
+  pulseStrongest?: boolean;
+  onSelect?: (index: number) => void;
+  compact?: boolean;
+}) {
+  return (
+    <div className={`reader-evidence-cards ${compact ? "is-compact" : ""}`}>
+      {cards.map((card, index) => {
+        const statusClass =
+          card.status === "Got it"
+            ? "is-got-it"
+            : card.status === "Almost"
+              ? "is-almost"
+              : "is-missed";
+        const className = `reader-evidence-card ${statusClass} ${
+          selectedIndex === index ? "is-selected" : ""
+        } ${
+          pulseStrongest && strongestIndex === index
+            ? "is-strongest-clue"
+            : ""
+        }`;
+        const content = (
+          <>
+            <div className="reader-card-top">
+              <span className="evidence-avatar" aria-hidden="true">{card.avatar}</span>
+              <b>{card.status}</b>
+            </div>
+            <small>Picked</small>
+            <strong>{card.choiceLabel}</strong>
+            <p>{card.reason}</p>
+            {selectable ? <i className="evidence-pick-mark">✓</i> : null}
+          </>
+        );
+
+        return selectable ? (
+          <button
+            type="button"
+            className={className}
+            key={`${card.avatar}-${index}`}
+            onClick={() => onSelect?.(index)}
+            aria-pressed={selectedIndex === index}
+            data-testid={`evidence-card-${index}`}
+          >
+            {content}
+          </button>
+        ) : (
+          <article className={className} key={`${card.avatar}-${index}`}>
+            {content}
+          </article>
+        );
+      })}
+    </div>
+  );
+}

@@ -21,13 +21,19 @@ import {
   getMagazineTitles,
 } from "@/src/data/missionData";
 import { STAGES, type StageId } from "@/src/config/stages";
-import { buildReaderEvidence } from "@/src/game/readerEvidence";
+import {
+  buildReaderEvidence,
+  getStrongestEvidenceIndex,
+} from "@/src/game/readerEvidence";
 import type {
   GameState,
   LayoutConsequence,
   LayoutResponse,
   ReaderEase,
   ReaderPhase,
+  RevisionArea,
+  RevisionPanelPosition,
+  RevisionPanelSize,
 } from "@/src/game/types";
 
 const STORAGE_KEY = "digital-magazine-mission-v1";
@@ -70,7 +76,13 @@ const initialState: GameState = {
   diagnosisAttempts: [],
   hintUse: 0,
   selectedDiagnosis: "",
+  selectedEvidenceCard: null,
   revisedArea: "",
+  revisionDraft: "",
+  revisionOption: "",
+  revisionTemplate: "",
+  revisionPanelPosition: "",
+  revisionPanelSize: "",
   beforeState: "",
   afterState: "",
   retestResult: null,
@@ -98,7 +110,12 @@ type Action =
   | { type: "SUBMIT_READER" }
   | { type: "ADD_DIAGNOSIS"; answer: string }
   | { type: "USE_HINT" }
-  | { type: "SET_REVISION"; area: string; before: string; after: string }
+  | {
+      type: "CONFIRM_REVISION";
+      area: Exclude<RevisionArea, "">;
+      before: string;
+      after: string;
+    }
   | { type: "RECORD_RETEST"; response: string; wasCorrect: boolean }
   | { type: "TOGGLE_COSIGN"; index: number }
   | { type: "FINALIZE" }
@@ -167,6 +184,18 @@ function gameReducer(state: GameState, action: Action): GameState {
             readerEase: "",
             readerReason: "",
             readerEvidence: null,
+            diagnosisAttempts: [],
+            hintUse: 0,
+            selectedDiagnosis: "",
+            selectedEvidenceCard: null,
+            revisedArea: "",
+            revisionDraft: "",
+            revisionOption: "",
+            revisionTemplate: "",
+            revisionPanelPosition: "",
+            revisionPanelSize: "",
+            beforeState: "",
+            afterState: "",
           };
     case "SELECT_LAYOUT": {
       const layout = LAYOUTS.find((item) => item.id === action.layoutId);
@@ -191,6 +220,18 @@ function gameReducer(state: GameState, action: Action): GameState {
         readerEase: "",
         readerReason: "",
         readerEvidence: null,
+        diagnosisAttempts: [],
+        hintUse: 0,
+        selectedDiagnosis: "",
+        selectedEvidenceCard: null,
+        revisedArea: "",
+        revisionDraft: "",
+        revisionOption: "",
+        revisionTemplate: "",
+        revisionPanelPosition: "",
+        revisionPanelSize: "",
+        beforeState: "",
+        afterState: "",
         currentStage: "reader",
       };
     case "SET_READER_PHASE":
@@ -217,20 +258,27 @@ function gameReducer(state: GameState, action: Action): GameState {
         currentStage: "evidence",
       };
     }
-    case "ADD_DIAGNOSIS":
+    case "ADD_DIAGNOSIS": {
+      const diagnosisAttempts = [...state.diagnosisAttempts, action.answer];
+      const unsupportedAttempts = diagnosisAttempts.filter((attempt) =>
+        attempt.endsWith("|no"),
+      ).length;
       return {
         ...state,
-        selectedDiagnosis: action.answer,
-        diagnosisAttempts: [...state.diagnosisAttempts, action.answer],
+        diagnosisAttempts,
+        hintUse:
+          unsupportedAttempts >= 2 ? Math.max(1, state.hintUse) : state.hintUse,
       };
+    }
     case "USE_HINT":
       return { ...state, hintUse: state.hintUse + 1 };
-    case "SET_REVISION":
+    case "CONFIRM_REVISION":
       return {
         ...state,
         revisedArea: action.area,
         beforeState: action.before,
         afterState: action.after,
+        currentStage: "retest",
       };
     case "RECORD_RETEST":
       return {
@@ -468,6 +516,15 @@ function loadState(): GameState {
         ? {
             ...parsed.readerEvidence,
             layoutConsequence,
+            strongestCardIndex:
+              typeof parsed.readerEvidence.strongestCardIndex === "number"
+                ? Math.min(
+                    Math.max(parsed.readerEvidence.strongestCardIndex, 0),
+                    parsed.readerEvidence.cards.length - 1,
+                  )
+                : getStrongestEvidenceIndex(
+                    parsed.readerEvidence.primaryProblem ?? "layout-problem",
+                  ),
           }
         : parsed.readerEvidence && selectedDangerData && readerResponse
           ? buildReaderEvidence({
@@ -481,6 +538,51 @@ function loadState(): GameState {
               seconds: parsed.readerEvidence.seconds,
             })
           : null;
+    const selectedEvidenceCard =
+      typeof parsed.selectedEvidenceCard === "number" &&
+      readerEvidence &&
+      parsed.selectedEvidenceCard >= 0 &&
+      parsed.selectedEvidenceCard < readerEvidence.cards.length
+        ? parsed.selectedEvidenceCard
+        : null;
+    const rawRevisionArea = (parsed as { revisedArea?: unknown }).revisedArea;
+    const savedRevisionArea: string =
+      typeof rawRevisionArea === "string" ? rawRevisionArea : "";
+    const legacyRevisionArea =
+      savedRevisionArea === "safe-step" ? "words" : savedRevisionArea;
+    const revisionArea: RevisionArea = ["words", "example", "layout"].includes(
+      legacyRevisionArea ?? "",
+    )
+      ? (legacyRevisionArea as RevisionArea)
+      : "";
+    const revisionDraft =
+      typeof parsed.revisionDraft === "string"
+        ? parsed.revisionDraft.slice(0, 48)
+        : revisionArea === "words" || revisionArea === "example"
+          ? typeof parsed.afterState === "string"
+            ? parsed.afterState.slice(0, 48)
+            : ""
+          : "";
+    const revisionOption =
+      typeof parsed.revisionOption === "string"
+        ? parsed.revisionOption.slice(0, 64)
+        : "";
+    const revisionTemplate = LAYOUTS.some(
+      (item) => item.id === parsed.revisionTemplate,
+    )
+      ? parsed.revisionTemplate ?? ""
+      : "";
+    const revisionPanelPosition: RevisionPanelPosition = ["side", "top"].includes(
+      parsed.revisionPanelPosition ?? "",
+    )
+      ? (parsed.revisionPanelPosition as RevisionPanelPosition)
+      : "";
+    const revisionPanelSize: RevisionPanelSize = [
+      "large",
+      "extra-large",
+    ].includes(parsed.revisionPanelSize ?? "")
+      ? (parsed.revisionPanelSize as RevisionPanelSize)
+      : "";
     const allConfirmed = teamMembers.every((member) => member.confirmed);
     const firstOpenMember = teamMembers.findIndex((member) => !member.confirmed);
     const restoredPhase =
@@ -517,6 +619,13 @@ function loadState(): GameState {
       readerEase,
       readerReason,
       readerEvidence,
+      selectedEvidenceCard,
+      revisedArea: revisionArea,
+      revisionDraft,
+      revisionOption,
+      revisionTemplate,
+      revisionPanelPosition,
+      revisionPanelSize,
       teamSetupIndex:
         typeof parsed.teamSetupIndex === "number"
           ? Math.min(Math.max(parsed.teamSetupIndex, 0), ROLES.length)

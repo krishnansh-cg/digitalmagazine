@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ChoiceCard } from "@/src/components/ChoiceCard";
 import { ChromebookPreview } from "@/src/components/MagazinePreview";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
-import { SwiftyPrompt } from "@/src/components/SwiftyPrompt";
 import {
   REFLECTIONS,
   ROLES,
@@ -19,6 +18,10 @@ import {
   ReaderHandoffScreen,
   ReaderLabScreen,
 } from "@/src/screens/ReaderLabScreens";
+import {
+  DiagnoseScreen,
+  FixScreen,
+} from "@/src/screens/DiagnosisRevisionScreens";
 import { TeamSetupScreen } from "@/src/screens/TeamSetupScreen";
 
 function Screen({
@@ -129,81 +132,6 @@ export function PublishScreen() {
         <div className="reader-lab-target" aria-hidden={!published}>
           <span>👀</span>
           <b>Reader Lab</b>
-        </div>
-      </div>
-    </Screen>
-  );
-}
-
-export function DiagnoseScreen() {
-  const { state, dispatch } = useMission();
-  const correct = state.readerEvidence?.primaryProblem ?? "worked";
-  const options: Choice[] = [
-    { id: "worked", label: "The message worked.", icon: "✓" },
-    { id: "words-problem", label: "Words did not say what to do.", icon: "💬" },
-    { id: "example-problem", label: "The new example felt different.", icon: "🔄" },
-    { id: "layout-problem", label: "Safe step was hard to find.", icon: "🛑" },
-  ];
-  const lastWrong = state.diagnosisAttempts.length > 0 && state.diagnosisAttempts[state.diagnosisAttempts.length - 1] !== correct;
-  const submit = () => {
-    if (!state.selectedDiagnosis) return;
-    dispatch({ type: "ADD_DIAGNOSIS", answer: state.selectedDiagnosis });
-    if (state.selectedDiagnosis === correct) dispatch({ type: "NEXT_STAGE" });
-  };
-  return (
-    <Screen
-      eyebrow="Editor check"
-      title="Find the problem"
-      instruction="What confused the readers?"
-      footer={<PrimaryButton disabled={!state.selectedDiagnosis} onClick={submit}>Check answer</PrimaryButton>}
-    >
-      <div className="diagnosis-wrap">
-        <ChoiceGrid choices={options} value={state.selectedDiagnosis} onChange={(value) => dispatch({ type: "SET_FIELD", field: "selectedDiagnosis", value })} />
-        <button className="hint-button" onClick={() => dispatch({ type: "USE_HINT" })} data-testid="hint-button">? Show a hint</button>
-        {state.hintUse > 0 ? <SwiftyPrompt>Match your answer to the reader clues.</SwiftyPrompt> : null}
-        {lastWrong ? <SwiftyPrompt tone="warn">Try what the reader missed.</SwiftyPrompt> : null}
-      </div>
-    </Screen>
-  );
-}
-
-export function FixScreen() {
-  const { state, danger, dispatch } = useMission();
-  const safe = danger.safeActions.find((item) => item.id === state.safeActionChoice)?.label ?? "";
-  const why = danger.whyChoices.find((item) => item.id === state.whyItHelpsChoice)?.label ?? "";
-  const fixes = [
-    { id: "safe-step", label: "Safe step", before: safe, after: `🛑 ${safe}` },
-    { id: "headline", label: "Headline", before: danger.title, after: `STOP: ${danger.title}` },
-    { id: "why", label: "Why it helps", before: why, after: `💡 ${why}` },
-  ];
-  const selectedFix = fixes.find((item) => item.id === state.revisedArea);
-  return (
-    <Screen
-      eyebrow="Revision round"
-      title="Fix one part"
-      instruction="Make the safe step easy to find."
-      className="fix-screen"
-      footer={<PrimaryButton disabled={!selectedFix} onClick={() => dispatch({ type: "NEXT_STAGE" })}>Test it again</PrimaryButton>}
-    >
-      <div className="fix-layout">
-        <div className="fix-options">
-          {fixes.map((fix) => (
-            <button
-              key={fix.id}
-              className={state.revisedArea === fix.id ? "is-selected" : ""}
-              onClick={() => dispatch({ type: "SET_REVISION", area: fix.id, before: fix.before, after: fix.after })}
-              data-testid={`fix-${fix.id}`}
-            >
-              <span>{fix.id === "safe-step" ? "🛑" : fix.id === "headline" ? "📰" : "💡"}</span>
-              <b>{fix.label}</b>
-              <small>{state.revisedArea === fix.id ? "Fixed ✓" : "Choose"}</small>
-            </button>
-          ))}
-        </div>
-        <div className="before-after">
-          <div><small>Before</small><p>{selectedFix?.before ?? "Pick one part."}</p></div>
-          <span>→</span>
-          <div className="after-card"><small>After</small><p>{selectedFix?.after ?? "Your fix appears here."}</p></div>
         </div>
       </div>
     </Screen>

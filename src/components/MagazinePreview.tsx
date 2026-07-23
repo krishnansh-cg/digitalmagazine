@@ -35,13 +35,22 @@ export function MagazinePreview({
   const happened =
     danger.scenarios.find((item) => item.id === state.storyChoices[0])?.label ??
     danger.scene;
+  const happenedText =
+    revised && state.revisedArea === "example" ? state.afterState : happened;
   const safeText =
-    revised && state.revisedArea === "safe-step" ? state.afterState : safe;
-  const layout = state.layout || "split-spotlight";
+    revised && state.revisedArea === "words" ? state.afterState : safe;
+  const layout =
+    revised && state.revisedArea === "layout"
+      ? state.revisionTemplate || state.layout || "split-spotlight"
+      : state.layout || "split-spotlight";
+  const revisionClasses =
+    revised && state.revisedArea === "layout"
+      ? `revision-position-${state.revisionPanelPosition} revision-size-${state.revisionPanelSize}`
+      : "";
 
   return (
     <article
-      className={`magazine-preview layout-${layout} ${mini ? "is-mini" : ""} ${lab ? "is-lab-preview" : ""} ${revised ? "is-revised" : ""}`}
+      className={`magazine-preview layout-${layout} ${mini ? "is-mini" : ""} ${lab ? "is-lab-preview" : ""} ${revised ? "is-revised" : ""} ${revisionClasses}`}
       style={
         {
           "--mag-main": palette.colors[0],
@@ -71,7 +80,7 @@ export function MagazinePreview({
       <div className="magazine-body">
         <section className="magazine-story-panel">
           <small><span aria-hidden="true">💬</span> Story</small>
-          <p>{happened}</p>
+          <p>{happenedText}</p>
           <div className="magazine-unsafe-note">
             <span aria-hidden="true">⚠️</span>
             {unsafe}
@@ -104,7 +113,10 @@ export function ChromebookPreview({
   revised?: boolean;
   lab?: boolean;
 }) {
-  const layout = state.layout || "split-spotlight";
+  const layout =
+    revised && state.revisedArea === "layout"
+      ? state.revisionTemplate || state.layout || "split-spotlight"
+      : state.layout || "split-spotlight";
   return (
     <div
       className={`chromebook-frame ${compact ? "is-compact" : ""} frame-layout-${layout}`}

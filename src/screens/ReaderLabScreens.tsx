@@ -2,10 +2,10 @@
 
 import { ChromebookPreview } from "@/src/components/MagazinePreview";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
+import { ReaderEvidenceCards } from "@/src/components/ReaderEvidenceCards";
 import type { Choice } from "@/src/data/missionData";
 import type {
   ReaderEase,
-  ReaderEvidenceCard,
 } from "@/src/game/types";
 import { useMission } from "@/src/hooks/useMission";
 
@@ -253,14 +253,7 @@ export function ReaderEvidenceScreen() {
         </PrimaryButton>
       }
     >
-      <div className="reader-evidence-cards">
-        {cards.map((card, index) => (
-          <ReaderEvidenceCardView
-            card={card}
-            key={`${card.avatar}-${index}`}
-          />
-        ))}
-      </div>
+      <ReaderEvidenceCards cards={cards} />
     </ReaderScreenFrame>
   );
 }
@@ -289,26 +282,6 @@ function ReaderChoiceGrid({
         </button>
       ))}
     </div>
-  );
-}
-
-function ReaderEvidenceCardView({ card }: { card: ReaderEvidenceCard }) {
-  const statusClass =
-    card.status === "Got it"
-      ? "is-got-it"
-      : card.status === "Almost"
-        ? "is-almost"
-        : "is-missed";
-  return (
-    <article className={`reader-evidence-card ${statusClass}`}>
-      <div className="reader-card-top">
-        <span className="evidence-avatar" aria-hidden="true">{card.avatar}</span>
-        <b>{card.status}</b>
-      </div>
-      <small>Picked</small>
-      <strong>{card.choiceLabel}</strong>
-      <p>{card.reason}</p>
-    </article>
   );
 }
 

@@ -2352,6 +2352,61 @@ input:focus-visible {
   font-size: 12px;
 }
 
+.magazine-preview.is-revised.revision-position-top {
+  min-height: 100%;
+}
+
+.is-revised.revision-position-top .magazine-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.is-revised.revision-position-top .magazine-safe-panel {
+  min-height: 64px;
+  margin: 0 0 4px;
+  order: -1;
+}
+
+.is-revised.revision-position-top .magazine-safe-panel::before {
+  content: none;
+}
+
+.is-revised.revision-position-side .magazine-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.is-revised.revision-position-side .magazine-safe-panel {
+  min-height: 100%;
+  margin: 0;
+}
+
+.is-revised.revision-position-side .magazine-safe-panel::before {
+  content: none;
+}
+
+.is-revised.revision-size-large .magazine-safe-panel {
+  padding: 11px 12px;
+}
+
+.is-revised.revision-size-extra-large .magazine-safe-panel {
+  min-height: 82px;
+  padding: 14px;
+}
+
+.is-revised.revision-size-extra-large .magazine-safe-panel strong {
+  font-size: 15px;
+}
+
+.is-mini.is-revised.revision-size-extra-large .magazine-safe-panel {
+  min-height: 58px;
+  padding: 8px;
+}
+
+.is-mini.is-revised.revision-size-extra-large .magazine-safe-panel strong {
+  font-size: 11px;
+}
+
 .publish-stage {
   width: min(880px, 100%);
   margin: auto;
@@ -2958,6 +3013,373 @@ input:focus-visible {
   line-height: 1.3;
 }
 
+.reader-evidence-cards.is-compact {
+  width: min(940px, 100%);
+  gap: 10px;
+}
+
+.reader-evidence-cards.is-compact .reader-evidence-card {
+  min-height: 125px;
+  padding: 11px 13px;
+  gap: 3px;
+}
+
+.reader-evidence-cards.is-compact .evidence-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  font-size: 20px;
+}
+
+.reader-evidence-cards.is-compact .reader-card-top b {
+  padding: 5px 8px;
+  font-size: 9px;
+}
+
+.reader-evidence-cards.is-compact .reader-evidence-card > small {
+  margin-top: 2px;
+  font-size: 8px;
+}
+
+.reader-evidence-cards.is-compact .reader-evidence-card > strong {
+  min-height: 19px;
+  font-size: 11px;
+}
+
+.reader-evidence-cards.is-compact .reader-evidence-card > p {
+  padding-top: 5px;
+  font-size: 9px;
+}
+
+button.reader-evidence-card {
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+button.reader-evidence-card:hover {
+  border-color: #afa2ee;
+  transform: translateY(-2px);
+}
+
+.reader-evidence-card.is-selected {
+  border-color: var(--purple);
+  background: #f8f6ff;
+  box-shadow: 0 0 0 3px rgba(91, 61, 245, .13), var(--soft-shadow);
+}
+
+.evidence-pick-mark {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--purple);
+  color: white;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 950;
+  opacity: 0;
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  transform: scale(.65);
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.reader-evidence-card.is-selected .evidence-pick-mark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.reader-evidence-card.is-strongest-clue {
+  animation: cluePulse 1.05s ease-in-out infinite;
+}
+
+@keyframes cluePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(241, 166, 43, .05), var(--soft-shadow); }
+  50% { box-shadow: 0 0 0 7px rgba(241, 166, 43, .3), var(--soft-shadow); }
+}
+
+.evidence-diagnosis {
+  width: min(940px, 100%);
+  margin: auto;
+  display: grid;
+  gap: 10px;
+}
+
+.diagnosis-categories {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.diagnosis-categories button {
+  min-height: 82px;
+  padding: 11px;
+  display: grid;
+  grid-template-columns: 39px 1fr 21px;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--line);
+  border-radius: 17px;
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.diagnosis-categories button:hover {
+  border-color: var(--diagnosis-color);
+  transform: translateY(-1px);
+}
+
+.diagnosis-categories button > span {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--diagnosis-color) 14%, white);
+  font-size: 19px;
+}
+
+.diagnosis-categories button div {
+  display: grid;
+  gap: 2px;
+}
+
+.diagnosis-categories button b {
+  font-size: 13px;
+}
+
+.diagnosis-categories button small {
+  color: var(--ink-soft);
+  font-size: 9px;
+  font-weight: 760;
+  line-height: 1.2;
+}
+
+.diagnosis-categories button i {
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--diagnosis-color);
+  color: white;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 950;
+  opacity: 0;
+}
+
+.diagnosis-categories button.is-selected {
+  border-color: var(--diagnosis-color);
+  background: color-mix(in srgb, var(--diagnosis-color) 7%, white);
+}
+
+.diagnosis-categories button.is-selected i {
+  opacity: 1;
+}
+
+.diagnosis-prompt,
+.diagnosis-success {
+  min-height: 45px;
+  padding: 7px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 14px;
+  background: #f4f1fc;
+  font-size: 11px;
+}
+
+.diagnosis-prompt > span,
+.diagnosis-success > span {
+  font-size: 21px;
+}
+
+.diagnosis-success {
+  width: min(420px, 100%);
+  margin: 15px auto 0;
+  background: #e8faf4;
+  color: #087568;
+}
+
+.targeted-fix-layout {
+  width: min(940px, 100%);
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 18px;
+}
+
+.revision-controls {
+  min-height: 245px;
+  padding: 14px;
+  display: grid;
+  align-content: center;
+  gap: 9px;
+  border: 2px solid var(--line);
+  border-radius: 21px;
+  background: white;
+  box-shadow: var(--soft-shadow);
+}
+
+.revision-controls h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.revision-option-list {
+  display: grid;
+  gap: 7px;
+}
+
+.revision-option-list button,
+.revision-group button {
+  min-height: 43px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #faf9fd;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 850;
+  text-align: left;
+}
+
+.revision-option-list button > span,
+.revision-group button > span {
+  font-size: 17px;
+}
+
+.revision-option-list button.is-selected,
+.revision-group button.is-selected {
+  border-color: var(--purple);
+  background: #f3f0ff;
+}
+
+.small-phrase-editor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-soft);
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.small-phrase-editor input {
+  min-height: 38px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 2px solid var(--line);
+  border-radius: 11px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.small-phrase-editor input:focus {
+  border-color: var(--purple);
+  outline: 3px solid rgba(91, 61, 245, .12);
+}
+
+.revision-group {
+  display: grid;
+  grid-template-columns: 61px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.revision-group > b {
+  color: var(--ink-soft);
+  font-size: 9px;
+}
+
+.revision-group > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.revision-group:nth-of-type(2) > div,
+.revision-group:nth-of-type(3) > div {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.revision-group button {
+  min-height: 36px;
+  padding: 6px 7px;
+  justify-content: center;
+  font-size: 8px;
+  text-align: center;
+}
+
+.revision-group button > span {
+  font-size: 13px;
+}
+
+.revision-compare {
+  min-height: 245px;
+  display: grid;
+  grid-template-columns: 1fr 26px 1fr;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.revision-compare > article {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: 2px dashed #cfc9df;
+  border-radius: 20px;
+  background: white;
+}
+
+.revision-compare > span {
+  align-self: center;
+  color: var(--purple);
+  font-size: 24px;
+  font-weight: 950;
+  text-align: center;
+}
+
+.revision-compare small {
+  color: var(--ink-soft);
+  font-size: 9px;
+  font-weight: 950;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.revision-compare p {
+  margin: 7px 0 0;
+  font-size: 14px;
+  font-weight: 850;
+  line-height: 1.3;
+}
+
+.revision-compare .our-fix-card {
+  border: 2px solid var(--mint);
+  background: #ebfaf5;
+}
+
 .diagnosis-wrap {
   width: min(850px, 100%);
   margin: auto;
@@ -3325,6 +3747,14 @@ input:focus-visible {
   .reader-reason-panel { padding: 10px; }
   .reader-reason-options button { min-height: 41px; }
   .reader-evidence-card { min-height: 190px; padding: 14px; }
+  .reader-evidence-cards.is-compact .reader-evidence-card { min-height: 105px; padding: 9px 11px; }
+  .diagnosis-categories button { min-height: 70px; padding: 8px; }
+  .diagnosis-prompt, .diagnosis-success { min-height: 38px; padding-block: 4px; }
+  .revision-controls, .revision-compare { min-height: 215px; }
+  .revision-controls { padding: 10px; gap: 6px; }
+  .revision-option-list { gap: 5px; }
+  .revision-option-list button { min-height: 38px; }
+  .revision-compare > article { padding: 14px; }
   .publish-stage { width: 760px; }
   .choice-card { min-height: 80px; }
   .evidence-card { min-height: 125px; }
@@ -3361,7 +3791,7 @@ input:focus-visible {
   .progressive-builder { grid-template-columns: 1fr; }
   .message-chain { order: -1; }
   .message-choice-grid { grid-template-columns: 1fr; }
-  .layout-lab, .reader-layout, .fix-layout { grid-template-columns: 1fr; }
+  .layout-lab, .reader-layout, .fix-layout, .targeted-fix-layout { grid-template-columns: 1fr; }
   .layout-preview-lab { margin-top: 8px; }
   .identity-control-group { grid-template-columns: 62px minmax(0, 1fr); }
   .layout-picker, .layout-check { grid-template-columns: 1fr; }
@@ -3390,6 +3820,12 @@ input:focus-visible {
   .reader-reason-options,
   .reader-evidence-cards { grid-template-columns: 1fr; }
   .reader-evidence-card { min-height: 150px; }
+  .reader-evidence-cards.is-compact .reader-evidence-card { min-height: 120px; }
+  .diagnosis-categories { grid-template-columns: 1fr; }
+  .diagnosis-categories button { min-height: 70px; }
+  .revision-compare { min-height: 180px; }
+  .revision-controls { min-height: auto; }
+  .revision-group { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
