@@ -25,6 +25,7 @@ import type {
 import { useMission } from "@/src/hooks/useMission";
 import { ASSET_PATHS } from "@/src/assets/assetManifest";
 import { SwiftyArt } from "@/src/components/MissionArt";
+import { FadeSwap, SignOffStamp, StageIntro } from "@/src/components/Motion";
 
 export function RetestScreen() {
   const { state, danger, dispatch } = useMission();
@@ -423,10 +424,10 @@ export function CoSignScreen() {
               </div>
               <i>{state.coSignState[index] ? "✓" : "Tap"}</i>
               {state.coSignState[index] ? (
-                <em className="cosign-stamp">
+                <SignOffStamp>
                   <img src={ASSET_PATHS.stamps.signed} alt="" aria-hidden="true" />
                   <span>SIGNED</span>
-                </em>
+                </SignOffStamp>
               ) : null}
             </button>
           ))}
@@ -595,15 +596,13 @@ function LoopScreen({
   className?: string;
 }) {
   return (
-    <section className={`game-screen ${className}`}>
-      <header className="screen-heading">
-        <span className="eyebrow">{eyebrow}</span>
-        <h1>{title}</h1>
-        <p>{instruction}</p>
-      </header>
-      <div className="screen-content">{children}</div>
-      <footer className="screen-footer">{footer}</footer>
-    </section>
+    <FadeSwap swapKey={`${className}-${title}`} className="screen-swap">
+      <section className={`game-screen ${className}`}>
+        <StageIntro eyebrow={eyebrow} title={title} instruction={instruction} />
+        <div className="screen-content">{children}</div>
+        <footer className="screen-footer">{footer}</footer>
+      </section>
+    </FadeSwap>
   );
 }
 

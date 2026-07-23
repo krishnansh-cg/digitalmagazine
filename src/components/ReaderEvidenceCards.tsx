@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- This motif is a tiny local SVG. */
 import type { ReaderEvidenceCard } from "@/src/game/types";
 import { ASSET_PATHS } from "@/src/assets/assetManifest";
+import { CardReveal, EvidenceReveal } from "@/src/components/Motion";
 
 export function ReaderEvidenceCards({
   cards,
@@ -20,7 +21,7 @@ export function ReaderEvidenceCards({
   compact?: boolean;
 }) {
   return (
-    <div className={`reader-evidence-cards ${compact ? "is-compact" : ""}`}>
+    <EvidenceReveal compact={compact}>
       {cards.map((card, index) => {
         const statusClass =
           card.status === "Got it"
@@ -50,22 +51,24 @@ export function ReaderEvidenceCards({
         );
 
         return selectable ? (
-          <button
+          <CardReveal
+            as="button"
             type="button"
             className={className}
             key={`${card.avatar}-${index}`}
+            index={index}
             onClick={() => onSelect?.(index)}
             aria-pressed={selectedIndex === index}
             data-testid={`evidence-card-${index}`}
           >
             {content}
-          </button>
+          </CardReveal>
         ) : (
-          <article className={className} key={`${card.avatar}-${index}`}>
+          <CardReveal as="article" className={className} key={`${card.avatar}-${index}`} index={index}>
             {content}
-          </article>
+          </CardReveal>
         );
       })}
-    </div>
+    </EvidenceReveal>
   );
 }

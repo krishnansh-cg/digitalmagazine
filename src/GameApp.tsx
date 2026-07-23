@@ -1,6 +1,7 @@
 "use client";
 
-import { AppShell, ScreenTransition } from "@/src/components/AppShell";
+import { AppShell } from "@/src/components/AppShell";
+import { ScreenTransition } from "@/src/components/Motion";
 import { useGame } from "@/src/game/gameContext";
 import { GameProvider } from "@/src/game/gameState";
 import { SCREEN_MAP } from "@/src/screens/GameScreens";

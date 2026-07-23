@@ -1,12 +1,15 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useReducer,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import {
   CARTOON_AVATARS,
   DANGERS,
@@ -868,13 +871,57 @@ function loadState(): GameState {
 }
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(gameReducer, initialState);
+  const [state, reducerDispatch] = useReducer(gameReducer, initialState);
   const [hasHydrated, setHasHydrated] = useState(false);
+  const transitionLock = useRef(false);
+
+  const dispatch = useCallback((action: GameAction) => {
+    const stageChangingActions = new Set<GameAction["type"]>([
+      "NEXT_STAGE",
+      "GO_STAGE",
+      "START_READER",
+      "SUBMIT_READER",
+      "CONFIRM_REVISION",
+      "START_SECOND_REVISION",
+      "FINALIZE",
+      "RESET",
+    ]);
+
+    if (!stageChangingActions.has(action.type) || typeof document === "undefined") {
+      reducerDispatch(action);
+      return;
+    }
+
+    if (transitionLock.current) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const transitionDocument = document as Document & {
+      startViewTransition?: (update: () => void) => {
+        finished: Promise<void>;
+      };
+    };
+
+    if (reducedMotion || !transitionDocument.startViewTransition) {
+      reducerDispatch(action);
+      return;
+    }
+
+    transitionLock.current = true;
+    document.documentElement.dataset.viewTransition = "active";
+    const transition = transitionDocument.startViewTransition(() => {
+      flushSync(() => reducerDispatch(action));
+    });
+
+    transition.finished.finally(() => {
+      transitionLock.current = false;
+      delete document.documentElement.dataset.viewTransition;
+    });
+  }, []);
 
   useEffect(() => {
     const savedState = loadState();
     queueMicrotask(() => {
-      dispatch({ type: "HYDRATE", state: savedState });
+      reducerDispatch({ type: "HYDRATE", state: savedState });
       setHasHydrated(true);
     });
   }, []);
@@ -885,6 +932,6 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }
   }, [hasHydrated, state]);
 
-  const value = useMemo(() => ({ state, dispatch }), [state]);
+  const value = useMemo(() => ({ state, dispatch }), [dispatch, state]);
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

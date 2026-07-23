@@ -11,6 +11,7 @@ import type {
   RevisionArea,
 } from "@/src/game/types";
 import { useMission } from "@/src/hooks/useMission";
+import { FadeSwap, StageIntro } from "@/src/components/Motion";
 
 const DIAGNOSES: Array<{
   id: Exclude<ReaderProblem, "worked">;
@@ -497,10 +498,12 @@ function BeforeAfter({ before, after }: { before: string; after: string }) {
         <p>{before}</p>
       </article>
       <span aria-hidden="true">→</span>
-      <article className="our-fix-card">
-        <small>Our Fix</small>
-        <p>{after || "Pick one change."}</p>
-      </article>
+      <FadeSwap swapKey={after || "empty"} className="comparison-swap">
+        <article className="our-fix-card">
+          <small>Our Fix</small>
+          <p>{after || "Pick one change."}</p>
+        </article>
+      </FadeSwap>
     </div>
   );
 }
@@ -522,11 +525,7 @@ function StageFrame({
 }) {
   return (
     <section className={`game-screen ${className}`}>
-      <header className="screen-heading">
-        <span className="eyebrow">{eyebrow}</span>
-        <h1>{title}</h1>
-        <p>{instruction}</p>
-      </header>
+      <StageIntro eyebrow={eyebrow} title={title} instruction={instruction} />
       <div className="screen-content">{children}</div>
       <footer className="screen-footer">{footer}</footer>
     </section>

@@ -8,6 +8,7 @@ import type {
   ReaderEase,
 } from "@/src/game/types";
 import { useMission } from "@/src/hooks/useMission";
+import { FadeSwap, StageIntro } from "@/src/components/Motion";
 
 const READER_EASE: Array<{
   id: Exclude<ReaderEase, "">;
@@ -301,14 +302,12 @@ function ReaderScreenFrame({
   className: string;
 }) {
   return (
-    <section className={`game-screen reader-mode-screen ${className}`}>
-      <header className="screen-heading">
-        <span className="eyebrow">{eyebrow}</span>
-        <h1>{title}</h1>
-        <p>{instruction}</p>
-      </header>
-      <div className="screen-content">{children}</div>
-      <footer className="screen-footer">{footer}</footer>
-    </section>
+    <FadeSwap swapKey={className} className="screen-swap">
+      <section className={`game-screen reader-mode-screen ${className}`}>
+        <StageIntro eyebrow={eyebrow} title={title} instruction={instruction} />
+        <div className="screen-content">{children}</div>
+        <footer className="screen-footer">{footer}</footer>
+      </section>
+    </FadeSwap>
   );
 }

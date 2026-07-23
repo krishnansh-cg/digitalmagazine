@@ -11,6 +11,12 @@
   --line: #e8e4f0;
   --shadow: 0 22px 60px rgba(42, 28, 91, 0.12);
   --soft-shadow: 0 10px 30px rgba(42, 28, 91, 0.09);
+  --motion-button: 150ms;
+  --motion-card: 220ms;
+  --motion-panel: 280ms;
+  --motion-screen: 420ms;
+  --motion-ease: cubic-bezier(.2, .8, .2, 1);
+  --motion-snap: cubic-bezier(.2, .9, .25, 1.12);
   color-scheme: light;
 }
 
@@ -34,6 +40,8 @@ input {
 
 button {
   color: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:focus-visible,
@@ -130,7 +138,8 @@ input:focus-visible {
   font-weight: 700;
   white-space: nowrap;
   position: relative;
-  transition: transform .24s ease, filter .24s ease;
+  transition: transform var(--motion-card) var(--motion-ease), filter var(--motion-card) ease;
+  will-change: transform;
 }
 
 .strip-avatar {
@@ -210,10 +219,13 @@ input:focus-visible {
 
 .progress-rail span {
   display: block;
+  width: 100%;
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--purple), var(--coral));
-  transition: width 0.45s ease;
+  transform: scaleX(var(--progress-scale, 0));
+  transform-origin: left center;
+  transition: transform var(--motion-screen) var(--motion-ease);
 }
 
 .progress-dot {
@@ -228,11 +240,13 @@ input:focus-visible {
   border: 3px solid var(--paper);
   font-size: 9px;
   font-weight: 900;
+  transition: transform var(--motion-card) var(--motion-snap), background-color var(--motion-card) ease;
 }
 
 .progress-dot.is-done {
   background: var(--mint);
   color: white;
+  animation: progressComplete var(--motion-panel) var(--motion-snap) both;
 }
 
 .progress-dot.is-active {
@@ -245,17 +259,83 @@ input:focus-visible {
 .screen-frame {
   min-height: calc(100vh - 154px);
   display: grid;
+  view-transition-name: mission-screen;
 }
 
 .screen-transition {
-  animation: screenIn 0.42s cubic-bezier(.2, .8, .2, 1);
+  animation: screenIn var(--motion-screen) var(--motion-ease);
   min-height: 100%;
   display: grid;
 }
 
 @keyframes screenIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(12px) scale(.992); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes progressComplete {
+  50% { transform: scale(1.16); }
+}
+
+@keyframes stageFadeOut {
+  to { opacity: 0; transform: translateY(-5px) scale(.996); }
+}
+
+@keyframes stageFadeIn {
+  from { opacity: 0; transform: translateY(12px) scale(.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+::view-transition-group(mission-screen) {
+  animation-duration: var(--motion-screen);
+  animation-timing-function: var(--motion-ease);
+}
+
+::view-transition-old(mission-screen) {
+  animation: stageFadeOut 170ms ease-in both;
+}
+
+::view-transition-new(mission-screen) {
+  animation: stageFadeIn 320ms 90ms var(--motion-ease) both;
+}
+
+html[data-view-transition="active"] .screen-transition {
+  animation: none;
+}
+
+.fade-swap {
+  min-width: 0;
+  animation: fadeSwapIn var(--motion-panel) var(--motion-ease) both;
+}
+
+.screen-swap {
+  min-height: 100%;
+  display: grid;
+}
+
+@keyframes fadeSwapIn {
+  from { opacity: 0; transform: translateY(7px) scale(.996); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.stage-intro > * {
+  animation: stageIntroIn var(--motion-panel) var(--motion-ease) both;
+}
+
+.stage-intro > :nth-child(2) { animation-delay: 35ms; }
+.stage-intro > :nth-child(3) { animation-delay: 65ms; }
+
+@keyframes stageIntroIn {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.card-reveal {
+  animation: cardReveal var(--motion-card) var(--motion-ease) both;
+  animation-delay: calc(var(--reveal-index, 0) * 70ms);
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
 }
 
 .game-screen {
@@ -329,7 +409,8 @@ input:focus-visible {
   cursor: pointer;
   font-weight: 900;
   box-shadow: 0 10px 24px rgba(91, 61, 245, 0.28);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  transition: transform var(--motion-button) ease, box-shadow var(--motion-button) ease, opacity var(--motion-button) ease;
+  will-change: transform;
 }
 
 .primary-button > span:last-child {
@@ -346,10 +427,29 @@ input:focus-visible {
   box-shadow: 0 14px 30px rgba(91, 61, 245, 0.34);
 }
 
+.primary-button:active:not(:disabled),
+.secondary-button:active:not(:disabled),
+.danger-button:active:not(:disabled) {
+  transform: translateY(1px) scale(.97);
+}
+
 .primary-button:disabled {
   cursor: not-allowed;
   opacity: 0.42;
   box-shadow: none;
+  filter: saturate(.65);
+}
+
+.success-pulse {
+  display: contents;
+}
+
+.success-pulse.is-active > * {
+  animation: successPulse 440ms var(--motion-snap) both;
+}
+
+@keyframes successPulse {
+  45% { transform: rotate(-12deg) scale(1.08); }
 }
 
 .secondary-button,
@@ -617,7 +717,7 @@ input:focus-visible {
   position: absolute;
   font-size: 32px;
   color: var(--coral);
-  animation: floaty 3s ease-in-out infinite;
+  animation: floaty 3s ease-in-out 2;
 }
 
 .spark-a { right: 5%; top: 12%; }
@@ -873,7 +973,7 @@ input:focus-visible {
 
 .capture-button > span {
   font-size: 18px;
-  animation: capturePulse 1.2s infinite;
+  animation: capturePulse 1.2s 3;
 }
 
 @keyframes capturePulse {
@@ -2045,7 +2145,7 @@ input:focus-visible {
   right: 20px;
   bottom: 16px;
   z-index: 8;
-  animation: scrollCue 1.2s ease-in-out infinite;
+  animation: scrollCue 1.2s ease-in-out 3;
 }
 
 .chromebook-frame.is-compact { width: min(410px, 100%); }
@@ -2419,6 +2519,7 @@ input:focus-visible {
 .publish-device {
   position: relative;
   transition: transform .65s cubic-bezier(.2,.85,.3,1), filter .4s ease;
+  will-change: transform;
 }
 
 .publish-stage.is-published .publish-device {
@@ -2673,7 +2774,7 @@ input:focus-visible {
   color: var(--purple);
   font-size: 42px;
   font-weight: 950;
-  animation: handoffPulse 1.3s ease-in-out infinite;
+  animation: handoffPulse 1.3s ease-in-out 2;
 }
 
 .partner-side > div {
@@ -2723,7 +2824,7 @@ input:focus-visible {
   position: absolute;
   right: 2px;
   bottom: 4px;
-  animation: readerLook 1.5s ease-in-out infinite;
+  animation: readerLook 1.5s ease-in-out 2;
 }
 
 @keyframes readerLook {
@@ -2960,6 +3061,11 @@ input:focus-visible {
   border-radius: 23px;
   background: white;
   box-shadow: var(--soft-shadow);
+  transition:
+    transform var(--motion-card) var(--motion-ease),
+    border-color var(--motion-card) ease,
+    box-shadow var(--motion-card) ease;
+  will-change: transform;
 }
 
 .reader-card-top {
@@ -3066,6 +3172,7 @@ button.reader-evidence-card:hover {
 }
 
 .reader-evidence-card.is-selected {
+  transform: translateY(-3px) scale(1.012);
   border-color: var(--purple);
   background: #f8f6ff;
   box-shadow: 0 0 0 3px rgba(91, 61, 245, .13), var(--soft-shadow);
@@ -3096,7 +3203,7 @@ button.reader-evidence-card:hover {
 }
 
 .reader-evidence-card.is-strongest-clue {
-  animation: cluePulse 1.05s ease-in-out infinite;
+  animation: cluePulse 1.05s ease-in-out 3;
 }
 
 @keyframes cluePulse {
@@ -3342,7 +3449,8 @@ button.reader-evidence-card:hover {
   gap: 8px;
 }
 
-.revision-compare > article {
+.revision-compare > article,
+.revision-compare .comparison-swap > article {
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -3350,6 +3458,11 @@ button.reader-evidence-card:hover {
   border: 2px dashed #cfc9df;
   border-radius: 20px;
   background: white;
+}
+
+.revision-compare .comparison-swap {
+  min-width: 0;
+  display: grid;
 }
 
 .revision-compare > span {
@@ -3494,7 +3607,7 @@ button.reader-evidence-card:hover {
   font-size: 38px;
   font-style: normal;
   font-weight: 950;
-  animation: handoffNudge 1.4s ease-in-out infinite;
+  animation: handoffNudge 1.4s ease-in-out 2;
 }
 
 .retest-handoff > div {
@@ -3899,6 +4012,10 @@ button.reader-evidence-card:hover {
   animation: stampIn .42s cubic-bezier(.2, 1.35, .45, 1) forwards;
 }
 
+.sign-off-stamp {
+  transform-origin: center;
+}
+
 @keyframes stampIn {
   to { transform: rotate(28deg) scale(1); }
 }
@@ -4285,7 +4402,7 @@ button.reader-evidence-card:hover {
   top: -2%;
   z-index: 4;
   transform: rotate(-4deg);
-  animation: introSwiftyFloat 3.2s ease-in-out infinite;
+  animation: introSwiftyFloat 3.2s ease-in-out 2;
 }
 
 .intro-pencil-cup {
@@ -4530,6 +4647,7 @@ button.reader-evidence-card:hover {
   padding: 20px;
   background: rgba(31, 23, 69, .55);
   backdrop-filter: blur(5px);
+  animation: modalBackdropIn var(--motion-panel) ease both;
 }
 
 .confirm-modal {
@@ -4539,6 +4657,15 @@ button.reader-evidence-card:hover {
   background: white;
   box-shadow: 0 30px 90px rgba(20, 12, 50, .35);
   text-align: center;
+  animation: modalPanelIn var(--motion-panel) var(--motion-ease) both;
+}
+
+@keyframes modalBackdropIn {
+  from { opacity: 0; }
+}
+
+@keyframes modalPanelIn {
+  from { opacity: 0; transform: translateY(9px) scale(.98); }
 }
 
 .modal-icon {
@@ -4578,6 +4705,11 @@ button.reader-evidence-card:hover {
 }
 
 @media (max-height: 700px) and (min-width: 760px) {
+  .app-shell {
+    height: 100vh;
+    overflow-y: auto;
+  }
+
   .top-bar { height: 52px; }
   .team-strip { height: 42px; }
   .stage-progress { height: 34px; }
@@ -4785,4 +4917,40 @@ button.reader-evidence-card:hover {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+
+  .screen-transition,
+  .fade-swap {
+    animation-name: reducedFadeIn !important;
+    animation-duration: 140ms !important;
+  }
+
+  .stage-intro > * {
+    animation-name: reducedFadeIn !important;
+    animation-duration: 120ms !important;
+    animation-delay: 0ms !important;
+  }
+
+  .team-person.is-role-active,
+  .reader-evidence-card.is-selected,
+  .publish-stage.is-published .publish-device {
+    transform: none;
+  }
+
+  ::view-transition-old(mission-screen) {
+    animation: reducedFadeOut 100ms ease both;
+  }
+
+  ::view-transition-new(mission-screen) {
+    animation: reducedFadeIn 130ms ease both;
+  }
+}
+
+@keyframes reducedFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes reducedFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }

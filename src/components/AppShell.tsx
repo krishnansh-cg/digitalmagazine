@@ -6,6 +6,7 @@ import { ROLES } from "@/src/data/missionData";
 import { useGame } from "@/src/game/gameContext";
 import { MemberAvatar } from "@/src/components/CartoonAvatar";
 import { RoleIcon, StageBackdrop } from "@/src/components/MissionArt";
+import { RoleFocus } from "@/src/components/Motion";
 
 export function TopBar({ onReset }: { onReset: () => void }) {
   return (
@@ -45,7 +46,8 @@ export function TeamStrip() {
           const role = ROLES.find((item) => item.id === member.role);
           const active = role?.id === activeRole;
           return (
-            <div
+            <RoleFocus
+              active={active}
               className={`team-person ${member.confirmed ? "is-confirmed" : "is-waiting"} ${active ? "is-role-active" : ""}`}
               key={member.role}
               title={role?.label}
@@ -62,7 +64,7 @@ export function TeamStrip() {
               {active && state.currentStage !== "team" ? (
                 <small>{role?.shortLabel}</small>
               ) : null}
-            </div>
+            </RoleFocus>
           );
         })}
       </div>
@@ -77,7 +79,11 @@ export function StageProgress() {
   return (
     <nav className="stage-progress" aria-label="Mission progress">
       <div className="progress-rail" aria-hidden="true">
-        <span style={{ width: `${(activeIndex / (STAGES.length - 1)) * 100}%` }} />
+        <span
+          style={{
+            "--progress-scale": activeIndex / (STAGES.length - 1),
+          } as React.CSSProperties}
+        />
       </div>
       {STAGES.map((stage, index) => (
         <span
@@ -90,14 +96,6 @@ export function StageProgress() {
         </span>
       ))}
     </nav>
-  );
-}
-
-export function ScreenTransition({ stage, children }: { stage: string; children: ReactNode }) {
-  return (
-    <div className="screen-transition" key={stage}>
-      {children}
-    </div>
   );
 }
 

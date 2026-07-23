@@ -25,6 +25,11 @@ import {
 import { TeamSetupScreen } from "@/src/screens/TeamSetupScreen";
 import { SwiftyArt } from "@/src/components/MissionArt";
 import { ASSET_PATHS } from "@/src/assets/assetManifest";
+import {
+  PublishTransition,
+  StageIntro,
+  SuccessPulse,
+} from "@/src/components/Motion";
 
 function Screen({
   eyebrow,
@@ -43,11 +48,7 @@ function Screen({
 }) {
   return (
     <section className={`game-screen ${className}`}>
-      <header className="screen-heading">
-        {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
-        <h1>{title}</h1>
-        <p>{instruction}</p>
-      </header>
+      <StageIntro eyebrow={eyebrow} title={title} instruction={instruction} />
       <div className="screen-content">{children}</div>
       <footer className="screen-footer">{footer}</footer>
     </section>
@@ -99,21 +100,23 @@ export function PublishScreen() {
           : <PrimaryButton onClick={() => setPublished(true)} icon="↗">Publish</PrimaryButton>
       }
     >
-      <div className={`publish-stage ${published ? "is-published" : ""}`}>
+      <PublishTransition published={published}>
         <div className="publish-device">
           <ChromebookPreview state={state} />
           {published ? (
-            <div className="published-stamp">
-              <img src={ASSET_PATHS.stamps.published} alt="" aria-hidden="true" />
-              <span>READY<small>Readers next</small></span>
-            </div>
+            <SuccessPulse>
+              <div className="published-stamp">
+                <img src={ASSET_PATHS.stamps.published} alt="" aria-hidden="true" />
+                <span>READY<small>Readers next</small></span>
+              </div>
+            </SuccessPulse>
           ) : null}
         </div>
         <div className="reader-lab-target" aria-hidden={!published}>
           <span>👀</span>
           <b>Reader Lab</b>
         </div>
-      </div>
+      </PublishTransition>
     </Screen>
   );
 }
