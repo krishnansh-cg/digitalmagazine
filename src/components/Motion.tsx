@@ -1,8 +1,9 @@
 "use client";
 
 import type {
-  ButtonHTMLAttributes,
+  ComponentPropsWithoutRef,
   CSSProperties,
+  ElementType,
   HTMLAttributes,
   ReactNode,
 } from "react";
@@ -81,20 +82,23 @@ export function StageIntro({
   );
 }
 
-type CardRevealProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  as?: "button" | "article" | "div";
+type CardRevealElement = "button" | "article" | "div";
+
+type CardRevealProps<T extends CardRevealElement = "div"> = {
+  as?: T;
   children: ReactNode;
   index?: number;
-};
+} & Omit<ComponentPropsWithoutRef<T>, "as" | "children">;
 
-export function CardReveal({
-  as: Component = "div",
+export function CardReveal<T extends CardRevealElement = "div">({
+  as,
   children,
   className = "",
   index = 0,
   style,
   ...props
-}: CardRevealProps) {
+}: CardRevealProps<T>) {
+  const Component = (as ?? "div") as ElementType;
   return (
     <Component
       className={`card-reveal ${className}`}
