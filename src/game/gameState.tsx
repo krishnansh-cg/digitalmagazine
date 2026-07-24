@@ -49,7 +49,7 @@ import type {
   RevisionPanelSize,
 } from "@/src/game/types";
 
-const STORAGE_KEY = "digital-magazine-mission-v1";
+const STORAGE_KEY = "digital-magazine-mission-v2";
 
 const initialState: GameState = {
   currentStage: "intro",
@@ -67,6 +67,9 @@ const initialState: GameState = {
   teamNameMode: "",
   teamSetupIndex: 0,
   teamSetupPhase: "members",
+  readerTeamSize: 0,
+  readerTeamMembers: [],
+  readerTeamSetupIndex: 0,
   reviewedDangers: [],
   selectedDanger: "",
   selectionReason: "",
@@ -86,6 +89,8 @@ const initialState: GameState = {
   readerReason: "",
   readerEvidence: null,
   readerStartedAt: null,
+  readerCheckIndex: 0,
+  readerCheckResponses: [],
   diagnosisAttempts: [],
   hintUse: 0,
   selectedDiagnosis: "",
@@ -106,6 +111,8 @@ const initialState: GameState = {
   retestReason: "",
   retestAttempts: [],
   retestResult: null,
+  retestCheckIndex: 0,
+  retestMemberResults: [],
   reflectionPhase: "sentence",
   reflectionChanged: "",
   reflectionBecause: "",
@@ -150,6 +157,43 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         teamSetupPhase: isLastMember ? "name" : "members",
       };
     }
+    case "SET_READER_TEAM_SIZE": {
+      if (action.size === state.readerTeamSize) return state;
+      return {
+        ...state,
+        readerTeamSize: action.size,
+        readerTeamMembers: Array.from({ length: action.size }, () => ({
+          name: "",
+          role: "",
+          avatar: "",
+          avatarType: "",
+          confirmed: false,
+          selfieCaptures: 0,
+        })),
+        readerTeamSetupIndex: 0,
+        teamSetupPhase: "reader-members",
+      };
+    }
+    case "SET_READER_TEAM_MEMBER": {
+      const readerTeamMembers = state.readerTeamMembers.map((member, index) =>
+        index === action.index
+          ? ({ ...member, [action.field]: action.value } as GameState["readerTeamMembers"][number])
+          : member,
+      );
+      return { ...state, readerTeamMembers };
+    }
+    case "CONFIRM_READER_TEAM_MEMBER": {
+      const readerTeamMembers = state.readerTeamMembers.map((member, index) =>
+        index === action.index ? { ...member, confirmed: true } : member,
+      );
+      const isLastMember = action.index >= state.readerTeamSize - 1;
+      return {
+        ...state,
+        readerTeamMembers,
+        readerTeamSetupIndex: isLastMember ? state.readerTeamSize : action.index + 1,
+        teamSetupPhase: isLastMember ? "ready" : "reader-members",
+      };
+    }
     case "REVIEW_DANGER":
       return {
         ...state,
@@ -179,6 +223,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
             readerEase: "",
             readerReason: "",
             readerEvidence: null,
+            readerCheckIndex: 0,
+            readerCheckResponses: [],
             diagnosisAttempts: [],
             hintUse: 0,
             selectedDiagnosis: "",
@@ -199,6 +245,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
             retestReason: "",
             retestAttempts: [],
             retestResult: null,
+            retestCheckIndex: 0,
+            retestMemberResults: [],
             reflectionPhase: "sentence",
             reflectionChanged: "",
             reflectionBecause: "",
@@ -231,36 +279,6 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         readerResponse: "",
         readerEase: "",
         readerReason: "",
-        readerEvidence: null,
-        diagnosisAttempts: [],
-        hintUse: 0,
-        selectedDiagnosis: "",
-        selectedEvidenceCard: null,
-        revisedArea: "",
-        revisionDraft: "",
-        revisionOption: "",
-        revisionTemplate: "",
-        revisionPanelPosition: "",
-        revisionPanelSize: "",
-        revisionRound: 1,
-        revisionHistory: [],
-        beforeState: "",
-        afterState: "",
-        retestPhase: "handoff",
-        retestResponse: "",
-        retestConfidence: "",
-        retestReason: "",
-        retestAttempts: [],
-        retestResult: null,
-        reflectionPhase: "sentence",
-        reflectionChanged: "",
-        reflectionBecause: "",
-        reflectionAfter: "",
-        reflectionSentence: "",
-        reflectionCustom: "",
-        reflection: "",
-        coSignState: [false, false, false, false],
-        finalTier: "",
         currentStage: "reader",
       };
     case "SET_READER_PHASE":
@@ -271,18 +289,55 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         : 1;
       const danger =
         DANGERS.find((item) => item.id === state.selectedDanger) ?? DANGERS[0];
+      const choice = danger.readerChoices.find(
+        (item) => item.id === state.readerResponse,
+      );
+      const entry = {
+        memberIndex: state.readerCheckIndex,
+        response: state.readerResponse,
+        ease: state.readerEase,
+        reason: state.readerReason,
+        wasCorrect: Boolean(choice?.correct),
+        seconds,
+      };
+      const readerCheckResponses = [...state.readerCheckResponses, entry];
+      const isLastMember = state.readerCheckIndex >= state.readerTeamSize - 1;
+
+      if (!isLastMember) {
+        return {
+          ...state,
+          readerCheckResponses,
+          readerCheckIndex: state.readerCheckIndex + 1,
+          readerResponse: "",
+          readerEase: "",
+          readerReason: "",
+          currentStage: "handoff",
+        };
+      }
+
+      const members = readerCheckResponses.map((response) => {
+        const member = state.readerTeamMembers[response.memberIndex];
+        return {
+          name: member?.name || `Reader ${response.memberIndex + 1}`,
+          avatar: member?.avatar ?? "",
+          avatarType: member?.avatarType ?? ("" as const),
+          readerResponse: response.response,
+          readerEase: response.ease,
+          readerReason: response.reason,
+          seconds: response.seconds,
+        };
+      });
       const readerEvidence = buildReaderEvidence({
         danger,
         storyChoiceId: state.storyChoices[0] ?? "",
         safeActionChoiceId: state.safeActionChoice,
         layoutConsequence: state.layoutConsequence,
-        readerResponse: state.readerResponse,
-        readerEase: state.readerEase,
-        readerReason: state.readerReason,
-        seconds,
+        members,
       });
       return {
         ...state,
+        readerCheckResponses,
+        readerCheckIndex: 0,
         readerEvidence,
         currentStage: "evidence",
       };
@@ -317,6 +372,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         retestConfidence: "",
         retestReason: "",
         retestResult: null,
+        retestCheckIndex: 0,
         currentStage: "retest",
       };
     case "START_SECOND_REVISION":
@@ -333,26 +389,64 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         retestConfidence: "",
         retestReason: "",
         retestResult: null,
+        retestCheckIndex: 0,
       };
-    case "RECORD_RETEST": {
-      const attempt = state.retestAttempts.length + 1;
-      const improved = isRetestImproved({
-        evidence: state.readerEvidence,
-        wasCorrect: action.wasCorrect,
-        confidence: action.confidence,
-        reason: action.reason,
-        area: state.revisedArea,
-      });
-      const retestResult = {
+    case "RECORD_RETEST_MEMBER": {
+      const memberIndex = state.retestCheckIndex;
+      const attempt = state.revisionRound;
+      const entry = {
+        memberIndex,
+        attempt,
         response: action.response,
         wasCorrect: action.wasCorrect,
         confidence: action.confidence,
         reason: action.reason,
-        attempt,
+      };
+      const retestMemberResults = [...state.retestMemberResults, entry];
+      const isLastMember = memberIndex >= state.readerTeamSize - 1;
+
+      if (!isLastMember) {
+        return {
+          ...state,
+          retestMemberResults,
+          retestCheckIndex: memberIndex + 1,
+          retestResponse: "",
+          retestConfidence: "",
+          retestReason: "",
+          retestPhase: "handoff",
+        };
+      }
+
+      const roundResults = retestMemberResults.filter(
+        (result) => result.attempt === attempt,
+      );
+      const perMemberOk = roundResults.map((result) =>
+        isRetestImproved({
+          evidence: state.readerEvidence,
+          wasCorrect: result.wasCorrect,
+          confidence: result.confidence,
+          reason: result.reason,
+          area: state.revisedArea,
+        }),
+      );
+      const passCount = perMemberOk.filter(Boolean).length;
+      const improved = passCount > roundResults.length / 2;
+      const repIndex = improved
+        ? perMemberOk.indexOf(true)
+        : perMemberOk.indexOf(false);
+      const rep = roundResults[repIndex === -1 ? 0 : repIndex];
+      const retestResult = {
+        response: rep.response,
+        wasCorrect: rep.wasCorrect,
+        confidence: rep.confidence,
+        reason: rep.reason,
+        attempt: state.retestAttempts.length + 1,
         improved,
       };
       return {
         ...state,
+        retestMemberResults,
+        retestCheckIndex: 0,
         retestResult,
         retestAttempts: [...state.retestAttempts, retestResult],
         retestPhase: "result",
@@ -418,6 +512,79 @@ function loadState(): GameState {
               : 0,
       } satisfies GameState["teamMembers"][number];
     });
+    const readerTeamSize: 0 | 2 | 3 | 4 = [0, 2, 3, 4].includes(
+      parsed.readerTeamSize as number,
+    )
+      ? (parsed.readerTeamSize as 0 | 2 | 3 | 4)
+      : 0;
+    const savedReaderMembers = Array.isArray(parsed.readerTeamMembers)
+      ? parsed.readerTeamMembers
+      : [];
+    const readerTeamMembers = Array.from({ length: readerTeamSize }, (_, index) => {
+      const saved = savedReaderMembers[index];
+      const name = typeof saved?.name === "string" ? saved.name.slice(0, 16) : "";
+      const isSelfie =
+        typeof saved?.avatar === "string" && saved.avatar.startsWith("data:image/");
+      const savedCartoon = CARTOON_AVATARS.some((avatar) => avatar.id === saved?.avatar)
+        ? saved?.avatar
+        : "";
+      const avatar = isSelfie ? saved.avatar : savedCartoon;
+      const avatarType: "cartoon" | "selfie" | "" = isSelfie
+        ? "selfie"
+        : avatar
+          ? "cartoon"
+          : "";
+      return {
+        name,
+        role: "",
+        avatar,
+        avatarType,
+        confirmed: typeof saved?.confirmed === "boolean" ? saved.confirmed : Boolean(name),
+        selfieCaptures:
+          typeof saved?.selfieCaptures === "number"
+            ? Math.min(saved.selfieCaptures, 2)
+            : isSelfie
+              ? 1
+              : 0,
+      } satisfies GameState["readerTeamMembers"][number];
+    });
+    const firstOpenReaderMember = readerTeamMembers.findIndex(
+      (member) => !member.confirmed,
+    );
+    const readerTeamSetupIndex =
+      typeof parsed.readerTeamSetupIndex === "number"
+        ? Math.min(Math.max(parsed.readerTeamSetupIndex, 0), readerTeamSize)
+        : firstOpenReaderMember === -1
+          ? readerTeamSize
+          : firstOpenReaderMember;
+    const readerCheckIndex =
+      typeof parsed.readerCheckIndex === "number"
+        ? Math.min(Math.max(parsed.readerCheckIndex, 0), Math.max(readerTeamSize - 1, 0))
+        : 0;
+    const retestCheckIndex =
+      typeof parsed.retestCheckIndex === "number"
+        ? Math.min(Math.max(parsed.retestCheckIndex, 0), Math.max(readerTeamSize - 1, 0))
+        : 0;
+    const readerCheckResponses = Array.isArray(parsed.readerCheckResponses)
+      ? parsed.readerCheckResponses.filter(
+          (entry): entry is GameState["readerCheckResponses"][number] =>
+            Boolean(entry) &&
+            typeof entry.memberIndex === "number" &&
+            typeof entry.response === "string" &&
+            typeof entry.wasCorrect === "boolean" &&
+            typeof entry.seconds === "number",
+        )
+      : [];
+    const retestMemberResults = Array.isArray(parsed.retestMemberResults)
+      ? parsed.retestMemberResults.filter(
+          (entry): entry is GameState["retestMemberResults"][number] =>
+            Boolean(entry) &&
+            typeof entry.memberIndex === "number" &&
+            (entry.attempt === 1 || entry.attempt === 2) &&
+            typeof entry.response === "string" &&
+            typeof entry.wasCorrect === "boolean",
+        )
+      : [];
     const legacyDangerMap: Record<string, string> = {
       "password-ask": "shared-password",
       "prize-link": "game-chat-link",
@@ -577,7 +744,13 @@ function loadState(): GameState {
     const readerEvidence =
       parsed.readerEvidence &&
       Array.isArray(parsed.readerEvidence.cards) &&
-      parsed.readerEvidence.cards.length >= 2
+      parsed.readerEvidence.cards.length >= 2 &&
+      parsed.readerEvidence.cards.every(
+        (card) =>
+          card &&
+          typeof card.name === "string" &&
+          ["Got it", "Almost", "Missed it"].includes(card.status),
+      )
         ? {
             ...parsed.readerEvidence,
             layoutConsequence,
@@ -587,22 +760,9 @@ function loadState(): GameState {
                     Math.max(parsed.readerEvidence.strongestCardIndex, 0),
                     parsed.readerEvidence.cards.length - 1,
                   )
-                : getStrongestEvidenceIndex(
-                    parsed.readerEvidence.primaryProblem ?? "layout-problem",
-                  ),
+                : getStrongestEvidenceIndex(parsed.readerEvidence.cards),
           }
-        : parsed.readerEvidence && selectedDangerData && readerResponse
-          ? buildReaderEvidence({
-              danger: selectedDangerData,
-              storyChoiceId: storyChoice,
-              safeActionChoiceId: safeActionChoice,
-              layoutConsequence,
-              readerResponse,
-              readerEase,
-              readerReason,
-              seconds: parsed.readerEvidence.seconds,
-            })
-          : null;
+        : null;
     const selectedEvidenceCard =
       typeof parsed.selectedEvidenceCard === "number" &&
       readerEvidence &&
@@ -790,15 +950,22 @@ function loadState(): GameState {
         : "";
     const allConfirmed = teamMembers.every((member) => member.confirmed);
     const firstOpenMember = teamMembers.findIndex((member) => !member.confirmed);
-    const restoredPhase =
-      parsed.teamSetupPhase ??
-      (currentStage !== "intro" && currentStage !== "team"
+    const validSetupPhase = [
+      "members",
+      "name",
+      "reader-size",
+      "reader-members",
+      "ready",
+    ].includes(parsed.teamSetupPhase ?? "");
+    const restoredPhase = validSetupPhase
+      ? (parsed.teamSetupPhase as GameState["teamSetupPhase"])
+      : currentStage !== "intro" && currentStage !== "team"
         ? "ready"
         : allConfirmed
           ? parsed.teamName
             ? "ready"
             : "name"
-          : "members");
+          : "members";
     return {
       ...initialState,
       ...parsed,
@@ -806,6 +973,13 @@ function loadState(): GameState {
       teamMembers,
       roles: ROLES.map((role) => role.id),
       avatarChoices: teamMembers.map((member) => member.avatar),
+      readerTeamSize,
+      readerTeamMembers,
+      readerTeamSetupIndex,
+      readerCheckIndex,
+      readerCheckResponses,
+      retestCheckIndex,
+      retestMemberResults,
       reviewedDangers,
       selectedDanger,
       selectionReason,
@@ -898,6 +1072,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const transitionDocument = document as Document & {
       startViewTransition?: (update: () => void) => {
         finished: Promise<void>;
+        ready?: Promise<void>;
+        updateCallbackDone?: Promise<void>;
       };
     };
 
@@ -925,10 +1101,19 @@ export function GameProvider({ children }: { children: ReactNode }) {
       flushSync(() => reducerDispatch(action));
     });
 
-    transition.finished.finally(() => {
-      transitionLock.current = false;
-      delete document.documentElement.dataset.viewTransition;
-    });
+    // In embedded/preview browsers a view transition can abort with an
+    // "invalid state" error. Every promise the transition exposes (`ready`,
+    // `finished`, `updateCallbackDone`) can reject in that case, so swallow
+    // each one to avoid an unhandled promise rejection. The DOM update inside
+    // the callback still runs, so the stage advances regardless.
+    transition.ready?.catch(() => {});
+    transition.updateCallbackDone?.catch(() => {});
+    transition.finished
+      .catch(() => {})
+      .finally(() => {
+        transitionLock.current = false;
+        delete document.documentElement.dataset.viewTransition;
+      });
   }, []);
 
   useEffect(() => {

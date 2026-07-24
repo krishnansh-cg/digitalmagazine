@@ -242,6 +242,16 @@ export const ROLES = [
   },
 ];
 
+export function turnEyebrow(
+  members: { name: string; role: string }[],
+  roleId: string,
+) {
+  const role = ROLES.find((item) => item.id === roleId);
+  const label = role?.shortLabel ?? "";
+  const member = members.find((item) => item.role === roleId);
+  return member?.name ? `${member.name} - The ${label}'s Turn` : `${label} turn`;
+}
+
 export const CARTOON_AVATARS = [
   { id: "mika", label: "Mika", skin: "#8b563d", hair: "#201412", shirt: "#ff7b69", style: "puffs" },
   { id: "ari", label: "Ari", skin: "#efc49c", hair: "#7b4b26", shirt: "#5b3df5", style: "crop" },

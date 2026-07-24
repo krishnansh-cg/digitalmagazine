@@ -3,7 +3,7 @@
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { ReaderEvidenceCards } from "@/src/components/ReaderEvidenceCards";
 import { SwiftyPrompt } from "@/src/components/SwiftyPrompt";
-import { LAYOUTS } from "@/src/data/missionData";
+import { LAYOUTS, turnEyebrow } from "@/src/data/missionData";
 import { getRevisionContent } from "@/src/data/revisionData";
 import { isDiagnosisSupported } from "@/src/game/readerEvidence";
 import type {
@@ -23,21 +23,21 @@ const DIAGNOSES: Array<{
   {
     id: "words-problem",
     label: "Words",
-    description: "We did not know what to do.",
+    description: "No clear step.",
     icon: "💬",
     color: "#8f78ff",
   },
   {
     id: "example-problem",
     label: "Example",
-    description: "It seemed true for one story.",
+    description: "Fit only one story.",
     icon: "🔄",
     color: "#f1a62b",
   },
   {
     id: "layout-problem",
     label: "Layout",
-    description: "We could not find the safe step.",
+    description: "Safe step was hidden.",
     icon: "◫",
     color: "#2ab7a9",
   },
@@ -69,7 +69,7 @@ export function DiagnoseScreen() {
   if (!evidence) {
     return (
       <StageFrame
-        eyebrow="Test Runner turn"
+        eyebrow={turnEyebrow(state.teamMembers, "test-runner")}
         title="Reader clues"
         instruction="What confused the readers?"
         footer={
@@ -92,7 +92,7 @@ export function DiagnoseScreen() {
     };
     return (
       <StageFrame
-        eyebrow="Test Runner turn"
+        eyebrow={turnEyebrow(state.teamMembers, "test-runner")}
         title="Readers got it!"
         instruction="Keep one part clear."
         className="diagnosis-screen"
@@ -125,7 +125,7 @@ export function DiagnoseScreen() {
 
   return (
     <StageFrame
-      eyebrow="Test Runner turn"
+      eyebrow={turnEyebrow(state.teamMembers, "test-runner")}
       title="Reader clues"
       instruction="What confused the readers?"
       className="diagnosis-screen"

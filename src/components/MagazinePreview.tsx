@@ -9,6 +9,8 @@ import {
 import type { GameState } from "@/src/game/types";
 import { ASSET_PATHS } from "@/src/assets/assetManifest";
 
+const BLANK_PALETTE = ["#a29cb8", "#cac4dc", "#f5f3f9"];
+
 export function MagazinePreview({
   state,
   mini = false,
@@ -21,8 +23,12 @@ export function MagazinePreview({
   lab?: boolean;
 }) {
   const danger = DANGERS.find((item) => item.id === state.selectedDanger) ?? DANGERS[0];
+  const hasIdentity = Boolean(state.magazineIdentity);
+  const hasPalette = Boolean(state.palette);
+  const hasMascot = Boolean(state.mascotOrIcon);
   const palette = PALETTES.find((item) => item.id === state.palette) ?? PALETTES[0];
   const mascot = MASCOTS.find((item) => item.id === state.mascotOrIcon) ?? MASCOTS[0];
+  const paletteColors = hasPalette ? palette.colors : BLANK_PALETTE;
   const title = getMagazineTitle(danger.id, state.magazineIdentity);
   const mark = getMagazineMark(danger.id, state.magazineIdentity);
   const safe =
@@ -52,20 +58,24 @@ export function MagazinePreview({
 
   return (
     <article
-      className={`magazine-preview layout-${layout} ${mini ? "is-mini" : ""} ${lab ? "is-lab-preview" : ""} ${revised ? "is-revised" : ""} ${revisionClasses}`}
+      className={`magazine-preview layout-${layout} ${mini ? "is-mini" : ""} ${lab ? "is-lab-preview" : ""} ${revised ? "is-revised" : ""} ${hasPalette ? "" : "is-blank-palette"} ${revisionClasses}`}
       style={
         {
-          "--mag-main": palette.colors[0],
-          "--mag-pop": palette.colors[1],
-          "--mag-paper": palette.colors[2],
+          "--mag-main": paletteColors[0],
+          "--mag-pop": paletteColors[1],
+          "--mag-paper": paletteColors[2],
         } as React.CSSProperties
       }
       aria-label={`${title} magazine preview`}
     >
       <img className="magazine-paper-motif" src={ASSET_PATHS.motifs.paper} alt="" aria-hidden="true" />
       <header className="magazine-topline">
-        <div className="magazine-kicker">{mark} {title}</div>
-        <span className="magazine-mascot" aria-hidden="true">{mascot.icon}</span>
+        <div className={`magazine-kicker ${hasIdentity ? "" : "is-placeholder"}`}>
+          {hasIdentity ? <>{mark} {title}</> : "Add a name"}
+        </div>
+        <span className={`magazine-mascot ${hasMascot ? "" : "is-placeholder"}`} aria-hidden="true">
+          {hasMascot ? mascot.icon : "+"}
+        </span>
       </header>
 
       <div className="magazine-hero">

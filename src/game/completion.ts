@@ -7,17 +7,17 @@ import type {
 const REFLECTION_LABELS = {
   words: {
     changed: "the words",
-    because: "did not know what to do",
+    because: "had no clear step",
     after: "more readers chose the safe action",
   },
   example: {
     changed: "the example",
-    because: "thought it worked only in one story",
+    because: "thought it fit one story",
     after: "readers understood the new example",
   },
   layout: {
     changed: "the layout",
-    because: "could not find the safe step",
+    because: "missed the safe step",
     after: "readers found the safe step",
   },
 } as const;

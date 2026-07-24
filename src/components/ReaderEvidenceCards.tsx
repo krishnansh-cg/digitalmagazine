@@ -2,6 +2,7 @@
 import type { ReaderEvidenceCard } from "@/src/game/types";
 import { ASSET_PATHS } from "@/src/assets/assetManifest";
 import { CardReveal, EvidenceReveal } from "@/src/components/Motion";
+import { MemberAvatar } from "@/src/components/CartoonAvatar";
 
 export function ReaderEvidenceCards({
   cards,
@@ -40,7 +41,20 @@ export function ReaderEvidenceCards({
           <>
             <img className="evidence-card-motif" src={ASSET_PATHS.motifs.evidence} alt="" aria-hidden="true" />
             <div className="reader-card-top">
-              <span className="evidence-avatar" aria-hidden="true">{card.avatar}</span>
+              <span className="evidence-avatar" aria-hidden="true">
+                <MemberAvatar
+                  member={{
+                    name: card.name,
+                    avatar: card.avatar,
+                    avatarType: card.avatarType,
+                    role: "",
+                    confirmed: true,
+                    selfieCaptures: 0,
+                  }}
+                  size="small"
+                />
+              </span>
+              <span className="evidence-name">{card.name}</span>
               <b>{card.status}</b>
             </div>
             <small>Picked</small>
@@ -55,7 +69,7 @@ export function ReaderEvidenceCards({
             as="button"
             type="button"
             className={className}
-            key={`${card.avatar}-${index}`}
+            key={`${card.name}-${index}`}
             index={index}
             onClick={() => onSelect?.(index)}
             aria-pressed={selectedIndex === index}
@@ -64,7 +78,7 @@ export function ReaderEvidenceCards({
             {content}
           </CardReveal>
         ) : (
-          <CardReveal as="article" className={className} key={`${card.avatar}-${index}`} index={index}>
+          <CardReveal as="article" className={className} key={`${card.name}-${index}`} index={index}>
             {content}
           </CardReveal>
         );

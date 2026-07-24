@@ -24,8 +24,28 @@ export type ReaderEvidence = {
 
 export type ReaderEvidenceCard = {
   avatar: string;
+  avatarType: "cartoon" | "selfie" | "";
+  name: string;
   choiceLabel: string;
   status: "Got it" | "Almost" | "Missed it";
+  reason: string;
+};
+
+export type ReaderMemberResponse = {
+  memberIndex: number;
+  response: string;
+  ease: ReaderEase;
+  reason: string;
+  wasCorrect: boolean;
+  seconds: number;
+};
+
+export type RetestMemberResult = {
+  memberIndex: number;
+  attempt: 1 | 2;
+  response: string;
+  wasCorrect: boolean;
+  confidence: RetestConfidence;
   reason: string;
 };
 
@@ -80,7 +100,10 @@ export type GameState = {
   teamName: string;
   teamNameMode: "" | "preset" | "custom";
   teamSetupIndex: number;
-  teamSetupPhase: "members" | "name" | "ready";
+  teamSetupPhase: "members" | "name" | "reader-size" | "reader-members" | "ready";
+  readerTeamSize: 0 | 2 | 3 | 4;
+  readerTeamMembers: TeamMember[];
+  readerTeamSetupIndex: number;
   reviewedDangers: string[];
   selectedDanger: string;
   selectionReason: string;
@@ -100,6 +123,8 @@ export type GameState = {
   readerReason: string;
   readerEvidence: ReaderEvidence;
   readerStartedAt: number | null;
+  readerCheckIndex: number;
+  readerCheckResponses: ReaderMemberResponse[];
   diagnosisAttempts: string[];
   hintUse: number;
   selectedDiagnosis: string;
@@ -120,6 +145,8 @@ export type GameState = {
   retestReason: string;
   retestAttempts: RetestAttempt[];
   retestResult: RetestResult;
+  retestCheckIndex: number;
+  retestMemberResults: RetestMemberResult[];
   reflectionPhase: ReflectionPhase;
   reflectionChanged: RevisionArea;
   reflectionBecause: RevisionArea;

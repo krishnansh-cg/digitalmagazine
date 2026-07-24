@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { STAGES } from "@/src/config/stages";
+import { PHASES, STAGES, phaseIndexForStage } from "@/src/config/stages";
 import { ROLES } from "@/src/data/missionData";
 import { useGame } from "@/src/game/gameContext";
 import { MemberAvatar } from "@/src/components/CartoonAvatar";
@@ -9,14 +9,45 @@ import { RoleIcon, StageBackdrop } from "@/src/components/MissionArt";
 import { RoleFocus } from "@/src/components/Motion";
 
 export function TopBar({ onReset }: { onReset: () => void }) {
+  const { state } = useGame();
+  const showProgress = state.currentStage !== "intro";
+  const activeIndex = phaseIndexForStage(state.currentStage);
+  const activePhase = PHASES[activeIndex];
+
   return (
     <header className="top-bar">
-      <div className="brand-lockup">
-        <span className="brand-mark" aria-hidden="true">S</span>
-        <span>Digital Magazine Mission</span>
-      </div>
+      {showProgress ? (
+        <nav className="top-progress" aria-label="Mission progress">
+          <span className="top-progress-count">
+            Step {activeIndex + 1}/{PHASES.length} <strong>{activePhase.label}</strong>
+          </span>
+          <ol className="top-progress-dots">
+            <span
+              className="progress-rail"
+              aria-hidden="true"
+              style={{
+                "--progress-scale": activeIndex / (PHASES.length - 1),
+              } as React.CSSProperties}
+            >
+              <span />
+            </span>
+            {PHASES.map((phase, index) => (
+              <li
+                key={phase.label}
+                className={`phase-step ${index === activeIndex ? "is-active" : ""} ${index < activeIndex ? "is-done" : ""}`}
+                aria-current={index === activeIndex ? "step" : undefined}
+                title={phase.label}
+              >
+                <span className="phase-dot">{index < activeIndex ? "✓" : index + 1}</span>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      ) : (
+        <span />
+      )}
       <button className="reset-link" onClick={onReset} aria-label="Reset mission">
-        ↻ <span>Reset</span>
+        ↻
       </button>
     </header>
   );
@@ -72,30 +103,25 @@ export function TeamStrip() {
   );
 }
 
-export function StageProgress() {
-  const { state } = useGame();
-  const activeIndex = STAGES.findIndex((stage) => stage.id === state.currentStage);
-  if (state.currentStage === "intro") return null;
+function DevStageJumper() {
+  const { state, dispatch } = useGame();
+  if (process.env.NODE_ENV === "production") return null;
   return (
-    <nav className="stage-progress" aria-label="Mission progress">
-      <div className="progress-rail" aria-hidden="true">
-        <span
-          style={{
-            "--progress-scale": activeIndex / (STAGES.length - 1),
-          } as React.CSSProperties}
-        />
-      </div>
-      {STAGES.map((stage, index) => (
-        <span
-          key={stage.id}
-          className={`progress-dot ${index === activeIndex ? "is-active" : ""} ${index < activeIndex ? "is-done" : ""}`}
-          aria-current={index === activeIndex ? "step" : undefined}
-          title={stage.label}
-        >
-          {index < activeIndex ? "✓" : index + 1}
-        </span>
-      ))}
-    </nav>
+    <label className="dev-stage-jumper" title="Dev only: jump to any screen">
+      <span>Dev jump</span>
+      <select
+        value={state.currentStage}
+        onChange={(event) =>
+          dispatch({ type: "GO_STAGE", stage: event.target.value as typeof state.currentStage })
+        }
+      >
+        {STAGES.map((stage) => (
+          <option key={stage.id} value={stage.id}>
+            {stage.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -108,8 +134,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <StageBackdrop stage={state.currentStage} />
       <TopBar onReset={() => setShowReset(true)} />
       <TeamStrip />
-      <StageProgress />
       <div className="screen-frame">{children}</div>
+      <DevStageJumper />
       {showReset ? (
         <div className="modal-backdrop" role="presentation">
           <section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">

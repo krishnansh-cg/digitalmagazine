@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- Layout thumbnails are tiny local SVG assets. */
+import { useState } from "react";
 import { ChromebookPreview } from "@/src/components/MagazinePreview";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import {
@@ -8,6 +9,7 @@ import {
   MASCOTS,
   PALETTES,
   getMagazineTitles,
+  turnEyebrow,
 } from "@/src/data/missionData";
 import type { LayoutResponse } from "@/src/game/types";
 import { useMission } from "@/src/hooks/useMission";
@@ -26,6 +28,16 @@ const LAYOUT_RESPONSES: Array<{
   { id: "scroll", label: "Needs scrolling", icon: "↕" },
 ];
 
+type Step = "name" | "colors" | "icon" | "layout";
+const STEPS: Step[] = ["name", "colors", "icon", "layout"];
+
+const STEP_COPY: Record<Step, { title: string; subtitle: string }> = {
+  name: { title: "Name it.", subtitle: "Pick a magazine name." },
+  colors: { title: "Pick colors.", subtitle: "Set the mood." },
+  icon: { title: "Pick an icon.", subtitle: "Give it a mascot." },
+  layout: { title: "Pick a layout.", subtitle: "Find the safe step." },
+};
+
 export function LayoutLabScreen() {
   const { state, danger, dispatch } = useMission();
   const titles = getMagazineTitles(danger.id);
@@ -35,6 +47,14 @@ export function LayoutLabScreen() {
   const identityReady =
     Boolean(state.magazineIdentity) &&
     (!state.magazineIdentity.startsWith(CUSTOM_PREFIX) || customTitle.trim().length >= 2);
+
+  const [step, setStep] = useState<Step>(() => {
+    if (!identityReady) return "name";
+    if (!state.palette) return "colors";
+    if (!state.mascotOrIcon) return "icon";
+    return "layout";
+  });
+
   const complete =
     identityReady &&
     Boolean(state.palette) &&
@@ -42,19 +62,48 @@ export function LayoutLabScreen() {
     Boolean(state.layout) &&
     Boolean(state.layoutResponse);
 
+  const stepIndex = STEPS.indexOf(step);
+  const stepReady =
+    step === "name"
+      ? identityReady
+      : step === "colors"
+        ? Boolean(state.palette)
+        : step === "icon"
+          ? Boolean(state.mascotOrIcon)
+          : complete;
+
+  const goNext = () => {
+    if (step === "layout") {
+      dispatch({ type: "NEXT_STAGE" });
+      return;
+    }
+    setStep(STEPS[stepIndex + 1]);
+  };
+
+  const goBack = () => {
+    if (stepIndex === 0) return;
+    setStep(STEPS[stepIndex - 1]);
+  };
+
+  const copy = STEP_COPY[step];
+
   return (
     <section className="game-screen layout-lab-screen">
       <header className="screen-heading">
-        <span className="eyebrow">Designer turn</span>
-        <h1>Pick a look.</h1>
-        <p>Find the safe step.</p>
+        <span className="eyebrow">{turnEyebrow(state.teamMembers, "designer")}</span>
+        <h1>{copy.title}</h1>
+        <p>{copy.subtitle}</p>
       </header>
 
       <div className="screen-content">
-        <div className="layout-lab">
-          <aside className="identity-controls">
-            <ControlGroup label="Magazine name" className="title-control">
-              <div className="title-options">
+        <div className="design-wizard">
+          <div className="design-canvas">
+            <ChromebookPreview state={state} lab />
+          </div>
+
+          <div className="design-panel">
+            {step === "name" ? (
+              <div className="design-options" data-testid="design-step-name">
                 {titles.map((title) => (
                   <button
                     key={title.id}
@@ -90,30 +139,30 @@ export function LayoutLabScreen() {
                   Our title
                   <i className="selection-mark" aria-hidden="true">✓</i>
                 </button>
+                {state.magazineIdentity.startsWith(CUSTOM_PREFIX) ? (
+                  <label className="custom-magazine-title is-standalone">
+                    <span>Title</span>
+                    <input
+                      value={customTitle}
+                      maxLength={TITLE_LIMIT}
+                      onChange={(event) =>
+                        dispatch({
+                          type: "SET_FIELD",
+                          field: "magazineIdentity",
+                          value: `${CUSTOM_PREFIX}${event.target.value.slice(0, TITLE_LIMIT)}`,
+                        })
+                      }
+                      placeholder="Short title"
+                      autoFocus
+                    />
+                    <small>{customTitle.length}/{TITLE_LIMIT}</small>
+                  </label>
+                ) : null}
               </div>
-              {state.magazineIdentity.startsWith(CUSTOM_PREFIX) ? (
-                <label className="custom-magazine-title">
-                  <span>Title</span>
-                  <input
-                    value={customTitle}
-                    maxLength={TITLE_LIMIT}
-                    onChange={(event) =>
-                      dispatch({
-                        type: "SET_FIELD",
-                        field: "magazineIdentity",
-                        value: `${CUSTOM_PREFIX}${event.target.value.slice(0, TITLE_LIMIT)}`,
-                      })
-                    }
-                    placeholder="Short title"
-                    autoFocus
-                  />
-                  <small>{customTitle.length}/{TITLE_LIMIT}</small>
-                </label>
-              ) : null}
-            </ControlGroup>
+            ) : null}
 
-            <ControlGroup label="Colors">
-              <div className="palette-options">
+            {step === "colors" ? (
+              <div className="design-options design-options-colors" data-testid="design-step-colors">
                 {PALETTES.map((palette) => (
                   <button
                     key={palette.id}
@@ -135,10 +184,10 @@ export function LayoutLabScreen() {
                   </button>
                 ))}
               </div>
-            </ControlGroup>
+            ) : null}
 
-            <ControlGroup label="Icon">
-              <div className="mascot-options">
+            {step === "icon" ? (
+              <div className="design-options design-options-icon" data-testid="design-step-icon">
                 {MASCOTS.map((mascot) => (
                   <button
                     key={mascot.id}
@@ -159,82 +208,69 @@ export function LayoutLabScreen() {
                   </button>
                 ))}
               </div>
-            </ControlGroup>
-          </aside>
+            ) : null}
 
-          <section className="layout-preview-lab">
-            <div className="layout-picker">
-              <small>Pick a layout.</small>
-              <div>
-                {LAYOUTS.map((layout) => (
-                  <button
-                    key={layout.id}
-                    className={state.layout === layout.id ? "is-selected" : ""}
-                    onClick={() => dispatch({ type: "SELECT_LAYOUT", layoutId: layout.id })}
-                    aria-pressed={state.layout === layout.id}
-                    data-testid={`layout-${layout.id}`}
-                  >
-                    <LayoutGlyph layoutId={layout.id} />
-                    <b>{layout.label}</b>
-                    <i className="selection-mark" aria-hidden="true">✓</i>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <ChromebookPreview state={state} lab />
-
-            {state.layout ? (
-              <div className="layout-check">
-                <b>Find the safe step.</b>
-                <div>
-                  {LAYOUT_RESPONSES.map((response) => (
+            {step === "layout" ? (
+              <div className="design-options design-options-layout" data-testid="design-step-layout">
+                <div className="layout-picker-grid">
+                  {LAYOUTS.map((layout) => (
                     <button
-                      key={response.id}
-                      className={state.layoutResponse === response.id ? "is-selected" : ""}
-                      onClick={() =>
-                        dispatch({
-                          type: "SET_FIELD",
-                          field: "layoutResponse",
-                          value: response.id,
-                        })
-                      }
-                      aria-pressed={state.layoutResponse === response.id}
+                      key={layout.id}
+                      className={state.layout === layout.id ? "is-selected" : ""}
+                      onClick={() => dispatch({ type: "SELECT_LAYOUT", layoutId: layout.id })}
+                      aria-pressed={state.layout === layout.id}
+                      data-testid={`layout-${layout.id}`}
                     >
-                      <span aria-hidden="true">{response.icon}</span>
-                      {response.label}
+                      <LayoutGlyph layoutId={layout.id} />
+                      <b>{layout.label}</b>
                       <i className="selection-mark" aria-hidden="true">✓</i>
                     </button>
                   ))}
                 </div>
+
+                {state.layout ? (
+                  <div className="layout-check">
+                    <b>Can readers see the safe step?</b>
+                    <div>
+                      {LAYOUT_RESPONSES.map((response) => (
+                        <button
+                          key={response.id}
+                          className={state.layoutResponse === response.id ? "is-selected" : ""}
+                          onClick={() =>
+                            dispatch({
+                              type: "SET_FIELD",
+                              field: "layoutResponse",
+                              value: response.id,
+                            })
+                          }
+                          aria-pressed={state.layoutResponse === response.id}
+                        >
+                          <span aria-hidden="true">{response.icon}</span>
+                          {response.label}
+                          <i className="selection-mark" aria-hidden="true">✓</i>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
               </div>
             ) : null}
-          </section>
+          </div>
         </div>
       </div>
 
       <footer className="screen-footer">
-        <PrimaryButton disabled={!complete} onClick={() => dispatch({ type: "NEXT_STAGE" })}>
-          READY TO PUBLISH
-        </PrimaryButton>
+        <div className="wizard-nav">
+          {stepIndex > 0 ? (
+            <button className="secondary-button" type="button" onClick={goBack}>
+              Back
+            </button>
+          ) : null}
+          <PrimaryButton disabled={!stepReady} onClick={goNext}>
+            {step === "layout" ? "READY TO PUBLISH" : "Next"}
+          </PrimaryButton>
+        </div>
       </footer>
-    </section>
-  );
-}
-
-function ControlGroup({
-  label,
-  className = "",
-  children,
-}: {
-  label: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className={`identity-control-group ${className}`}>
-      <h2>{label}</h2>
-      {children}
     </section>
   );
 }

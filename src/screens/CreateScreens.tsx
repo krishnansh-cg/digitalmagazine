@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { SwiftyPrompt } from "@/src/components/SwiftyPrompt";
-import { DANGERS, type Choice, type Danger } from "@/src/data/missionData";
+import { DANGERS, turnEyebrow, type Choice, type Danger } from "@/src/data/missionData";
 import { useMission } from "@/src/hooks/useMission";
 import { ASSET_PATHS, getMissionAsset } from "@/src/assets/assetManifest";
 
@@ -31,7 +31,7 @@ export function DangerScreen() {
   return (
     <section className="game-screen danger-screen">
       <header className="screen-heading">
-        <span className="eyebrow">Researcher turn</span>
+        <span className="eyebrow">{turnEyebrow(state.teamMembers, "researcher")}</span>
         <h1>Pick a danger</h1>
         <p>{canPick ? "Which one matters most?" : "Open two cards."}</p>
       </header>
@@ -172,7 +172,7 @@ export function MessageScreen() {
       {
         key: "happened",
         label: "Happened",
-        title: "What happened?",
+        title: "How do you want your example to begin?",
         icon: "💬",
         choices: danger.scenarios,
         value: state.storyChoices[0] ?? "",
@@ -267,7 +267,7 @@ export function MessageScreen() {
   return (
     <section className="game-screen message-screen">
       <header className="screen-heading">
-        <span className="eyebrow">Writer turn</span>
+        <span className="eyebrow">{turnEyebrow(state.teamMembers, "writer")}</span>
         <h1>{complete && activeStep === null ? "Message ready!" : "Build the message"}</h1>
         <p>{complete && activeStep === null ? "Check your four blocks." : "Pick one block."}</p>
       </header>

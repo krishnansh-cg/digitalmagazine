@@ -26,6 +26,14 @@ export type GameAction =
       value: GameState["teamMembers"][number][keyof GameState["teamMembers"][number]];
     }
   | { type: "CONFIRM_TEAM_MEMBER"; index: number }
+  | { type: "SET_READER_TEAM_SIZE"; size: 2 | 3 | 4 }
+  | {
+      type: "SET_READER_TEAM_MEMBER";
+      index: number;
+      field: keyof GameState["readerTeamMembers"][number];
+      value: GameState["readerTeamMembers"][number][keyof GameState["readerTeamMembers"][number]];
+    }
+  | { type: "CONFIRM_READER_TEAM_MEMBER"; index: number }
   | { type: "REVIEW_DANGER"; dangerId: string }
   | { type: "SELECT_DANGER"; dangerId: string }
   | { type: "SELECT_LAYOUT"; layoutId: string }
@@ -44,7 +52,7 @@ export type GameAction =
     }
   | { type: "START_SECOND_REVISION" }
   | {
-      type: "RECORD_RETEST";
+      type: "RECORD_RETEST_MEMBER";
       response: string;
       wasCorrect: boolean;
       confidence: RetestConfidence;

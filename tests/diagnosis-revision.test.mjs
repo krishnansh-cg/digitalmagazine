@@ -8,15 +8,12 @@ import {
   isDiagnosisSupported,
 } from "../src/game/readerEvidence.ts";
 
-function basePath(danger, overrides = {}) {
-  const story = danger.scenarios.find((choice) => !choice.overlySpecific);
-  const action = danger.safeActions.find((choice) => choice.correct);
+function memberFor(danger, overrides = {}) {
   const response = danger.readerChoices.find((choice) => choice.correct);
   return {
-    danger,
-    storyChoiceId: story.id,
-    safeActionChoiceId: action.id,
-    layoutConsequence: "clear",
+    name: "Reader",
+    avatar: "fox",
+    avatarType: "cartoon",
     readerResponse: response.id,
     readerEase: "yes",
     readerReason: "easy-find",
@@ -25,21 +22,34 @@ function basePath(danger, overrides = {}) {
   };
 }
 
+function evidenceInput(danger, overrides = {}) {
+  const story = danger.scenarios.find((choice) => !choice.overlySpecific);
+  const action = danger.safeActions.find((choice) => choice.correct);
+  return {
+    danger,
+    storyChoiceId: story.id,
+    safeActionChoiceId: action.id,
+    layoutConsequence: "clear",
+    members: [memberFor(danger), memberFor(danger)],
+    ...overrides,
+  };
+}
+
 function evidenceFor(danger, problem) {
   if (problem === "words-problem") {
     const vague = danger.safeActions.find((choice) => choice.vague);
     return buildReaderEvidence(
-      basePath(danger, { safeActionChoiceId: vague.id }),
+      evidenceInput(danger, { safeActionChoiceId: vague.id }),
     );
   }
   if (problem === "example-problem") {
     const specific = danger.scenarios.find((choice) => choice.overlySpecific);
     return buildReaderEvidence(
-      basePath(danger, { storyChoiceId: specific.id }),
+      evidenceInput(danger, { storyChoiceId: specific.id }),
     );
   }
   return buildReaderEvidence(
-    basePath(danger, { layoutConsequence: "scroll" }),
+    evidenceInput(danger, { layoutConsequence: "scroll" }),
   );
 }
 

@@ -39,13 +39,14 @@ export function RetestScreen() {
   const reasons = RETEST_REASONS[area];
   const result = state.retestResult;
   const canRetry = !result?.improved && state.retestAttempts.length === 1;
+  const currentReader = state.readerTeamMembers[state.retestCheckIndex];
 
   if (state.retestPhase === "handoff") {
     return (
       <LoopScreen
         eyebrow="Reader Mode"
         title="Pass to readers"
-        instruction="A new reader will test the fix."
+        instruction="A reader will test the fix."
         footer={
           <PrimaryButton
             onClick={() =>
@@ -63,9 +64,18 @@ export function RetestScreen() {
         <div className="retest-handoff">
           <span aria-hidden="true">💻</span>
           <i aria-hidden="true">→</i>
-          <div aria-label="New reader">
-            <b>🧒🏽</b>
-            <small>New reader</small>
+          <div aria-label="Reader">
+            <span className="handoff-reader-avatar" aria-hidden="true">
+              {currentReader ? (
+                <MemberAvatar member={currentReader} size="small" />
+              ) : (
+                "🧒🏽"
+              )}
+            </span>
+            <b>{currentReader?.name || "Reader Team"}</b>
+            <small>
+              Reader {state.retestCheckIndex + 1} of {state.readerTeamSize}
+            </small>
           </div>
         </div>
       </LoopScreen>
@@ -155,7 +165,7 @@ export function RetestScreen() {
             onClick={() =>
               answer &&
               dispatch({
-                type: "RECORD_RETEST",
+                type: "RECORD_RETEST_MEMBER",
                 response: answer.id,
                 wasCorrect: Boolean(answer.correct),
                 confidence: state.retestConfidence,
@@ -722,9 +732,9 @@ function CompletionFact({
 }
 
 function beforeReaderCopy(area: RevisionArea) {
-  if (area === "words") return "Readers did not know what to do.";
-  if (area === "example") return "The new story felt different.";
-  if (area === "layout") return "The safe step was hard to find.";
+  if (area === "words") return "Readers had no clear step.";
+  if (area === "example") return "The story felt different.";
+  if (area === "layout") return "The safe step was hidden.";
   return "Readers left a clue.";
 }
 

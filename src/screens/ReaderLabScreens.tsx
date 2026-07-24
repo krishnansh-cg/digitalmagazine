@@ -1,5 +1,6 @@
 "use client";
 
+import { MemberAvatar } from "@/src/components/CartoonAvatar";
 import { ChromebookPreview } from "@/src/components/MagazinePreview";
 import { PrimaryButton } from "@/src/components/PrimaryButton";
 import { ReaderEvidenceCards } from "@/src/components/ReaderEvidenceCards";
@@ -16,14 +17,14 @@ const READER_EASE: Array<{
   icon: string;
 }> = [
   { id: "yes", label: "Yes", icon: "✓" },
-  { id: "confusing", label: "A little confusing", icon: "?" },
-  { id: "unsure", label: "We were not sure", icon: "…" },
+  { id: "confusing", label: "A bit confusing", icon: "?" },
+  { id: "unsure", label: "Not sure", icon: "…" },
 ];
 
 const READER_REASONS = [
   { id: "easy-find", label: "Easy to find", icon: "👀" },
-  { id: "words-unclear", label: "Words did not tell us what to do", icon: "💬" },
-  { id: "example-different", label: "New story felt different", icon: "🔄" },
+  { id: "words-unclear", label: "No clear step", icon: "💬" },
+  { id: "example-different", label: "Story felt different", icon: "🔄" },
   { id: "hard-find", label: "Hard to find", icon: "🔎" },
   { id: "own", label: "Our own reason", icon: "✎" },
 ];
@@ -32,7 +33,8 @@ const OWN_REASON_PREFIX = "own:";
 const OWN_REASON_LIMIT = 28;
 
 export function ReaderHandoffScreen() {
-  const { dispatch } = useMission();
+  const { state, dispatch } = useMission();
+  const currentReader = state.readerTeamMembers[state.readerCheckIndex];
 
   return (
     <ReaderScreenFrame
@@ -59,9 +61,14 @@ export function ReaderHandoffScreen() {
           <span>S</span>
         </div>
         <div className="handoff-motion" aria-hidden="true">→</div>
-        <div className="partner-side" aria-hidden="true">
-          <div><span>🧒🏾</span><span>👧🏻</span><span>🧑🏽</span></div>
-          <b>Reader Team</b>
+        <div className="partner-side">
+          <span className="handoff-reader-avatar" aria-hidden="true">
+            {currentReader ? <MemberAvatar member={currentReader} size="small" /> : "👀"}
+          </span>
+          <b>{currentReader?.name || "Reader Team"}</b>
+          <small>
+            Reader {state.readerCheckIndex + 1} of {state.readerTeamSize}
+          </small>
         </div>
       </div>
     </ReaderScreenFrame>
@@ -70,11 +77,15 @@ export function ReaderHandoffScreen() {
 
 export function ReaderLabScreen() {
   const { state, danger, dispatch } = useMission();
+  const currentReader = state.readerTeamMembers[state.readerCheckIndex];
+  const readerEyebrow = currentReader?.name
+    ? `${currentReader.name} · Reader ${state.readerCheckIndex + 1} of ${state.readerTeamSize}`
+    : "Reader Mode";
 
   if (state.readerPhase === "magazine") {
     return (
       <ReaderScreenFrame
-        eyebrow="Reader Mode"
+        eyebrow={readerEyebrow}
         title="Read the page."
         instruction="Find the safe step."
         className="reader-magazine-screen"
@@ -102,7 +113,7 @@ export function ReaderLabScreen() {
     );
     return (
       <ReaderScreenFrame
-        eyebrow="New situation"
+        eyebrow={readerEyebrow}
         title={danger.readerScenario.question}
         instruction="Pick one action."
         className="reader-challenge-screen"
@@ -146,7 +157,7 @@ export function ReaderLabScreen() {
 
   return (
     <ReaderScreenFrame
-      eyebrow="Reader check"
+      eyebrow={readerEyebrow}
       title="Was it easy?"
       instruction="Could you use the safe step?"
       className="reader-feedback-screen"
@@ -183,7 +194,7 @@ export function ReaderLabScreen() {
 
         {state.readerEase ? (
           <section className="reader-reason-panel">
-            <h2>What was the clue?</h2>
+            <h2>How was the clue?</h2>
             <div className="reader-reason-options">
               {READER_REASONS.map((reason) => {
                 const active =

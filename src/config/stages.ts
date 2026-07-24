@@ -17,3 +17,26 @@ export const STAGES = [
 ] as const;
 
 export type StageId = (typeof STAGES)[number]["id"];
+
+/**
+ * The 8 mission phases shown in the top progress bar,
+ * matching the Screen Flow Overview reference sheet.
+ * Each phase groups one or more of the fine-grained STAGES.
+ */
+export const PHASES = [
+  { label: "Brief", stages: ["team"] },
+  { label: "Danger", stages: ["danger"] },
+  { label: "Build", stages: ["message"] },
+  { label: "Design", stages: ["identity", "publish"] },
+  { label: "Test", stages: ["handoff", "reader"] },
+  { label: "Diagnose", stages: ["evidence", "diagnose"] },
+  { label: "Revise", stages: ["fix", "retest"] },
+  { label: "Reflect", stages: ["reflect", "cosign", "complete"] },
+] as const;
+
+export function phaseIndexForStage(stage: StageId): number {
+  const idx = PHASES.findIndex((phase) =>
+    (phase.stages as readonly string[]).includes(stage),
+  );
+  return idx === -1 ? 0 : idx;
+}

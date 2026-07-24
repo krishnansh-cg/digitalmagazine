@@ -7,7 +7,25 @@ import type {
   ReaderProblem,
 } from "@/src/game/types";
 
+export type ReaderEvidenceMemberInput = {
+  name: string;
+  avatar: string;
+  avatarType: "cartoon" | "selfie" | "";
+  readerResponse: string;
+  readerEase: ReaderEase;
+  readerReason: string;
+  seconds: number;
+};
+
 export type ReaderEvidenceInput = {
+  danger: Danger;
+  storyChoiceId: string;
+  safeActionChoiceId: string;
+  layoutConsequence: LayoutConsequence;
+  members: ReaderEvidenceMemberInput[];
+};
+
+type ProblemInput = {
   danger: Danger;
   storyChoiceId: string;
   safeActionChoiceId: string;
@@ -15,14 +33,9 @@ export type ReaderEvidenceInput = {
   readerResponse: string;
   readerEase: ReaderEase;
   readerReason: string;
-  seconds?: number;
 };
 
-const READER_AVATARS = ["🧒🏾", "👧🏻", "🧑🏽"];
-
-export function getPrimaryReaderProblem(
-  input: ReaderEvidenceInput,
-): ReaderProblem {
+export function getPrimaryReaderProblem(input: ProblemInput): ReaderProblem {
   const safeAction = input.danger.safeActions.find(
     (choice) => choice.id === input.safeActionChoiceId,
   );
@@ -54,41 +67,102 @@ export function getPrimaryReaderProblem(
   return "worked";
 }
 
+const PROBLEM_PRIORITY: ReaderProblem[] = [
+  "words-problem",
+  "example-problem",
+  "layout-problem",
+  "worked",
+];
+
+function pickPrimaryProblem(problems: ReaderProblem[]): ReaderProblem {
+  const counts = new Map<ReaderProblem, number>();
+  for (const problem of problems) {
+    counts.set(problem, (counts.get(problem) ?? 0) + 1);
+  }
+  let best = PROBLEM_PRIORITY[PROBLEM_PRIORITY.length - 1];
+  let bestCount = -1;
+  for (const problem of PROBLEM_PRIORITY) {
+    const count = counts.get(problem) ?? 0;
+    if (count > bestCount) {
+      bestCount = count;
+      best = problem;
+    }
+  }
+  return best;
+}
+
+const READER_REASON_DISPLAY: Record<string, string> = {
+  "easy-find": "Found the safe step easily.",
+  "words-unclear": "The next step was not clear.",
+  "example-different": "The new example felt different.",
+  "hard-find": "The safe step was hard to find.",
+};
+
+function getReaderReasonDisplay(reasonId: string): string {
+  if (reasonId.startsWith("own:")) {
+    return reasonId.slice("own:".length).trim() || "Their own reason.";
+  }
+  return READER_REASON_DISPLAY[reasonId] ?? "No reason given.";
+}
+
+function buildMemberCard(
+  member: ReaderEvidenceMemberInput,
+  danger: Danger,
+): ReaderEvidenceCard {
+  const choice =
+    danger.readerChoices.find((item) => item.id === member.readerResponse) ??
+    danger.readerChoices[0];
+  const wasCorrect = Boolean(choice.correct);
+  const status: ReaderEvidenceCard["status"] = wasCorrect
+    ? member.readerEase === "yes"
+      ? "Got it"
+      : "Almost"
+    : member.readerEase === "unsure"
+      ? "Missed it"
+      : "Almost";
+  return {
+    avatar: member.avatar,
+    avatarType: member.avatarType,
+    name: member.name,
+    choiceLabel: choice.label,
+    status,
+    reason: getReaderReasonDisplay(member.readerReason),
+  };
+}
+
+export function getStrongestEvidenceIndex(cards: ReaderEvidenceCard[]): number {
+  const missedIndex = cards.findIndex((card) => card.status === "Missed it");
+  if (missedIndex !== -1) return missedIndex;
+  const almostIndex = cards.findIndex((card) => card.status === "Almost");
+  return almostIndex !== -1 ? almostIndex : 0;
+}
+
 export function buildReaderEvidence(
   input: ReaderEvidenceInput,
 ): Exclude<ReaderEvidence, null> {
-  const selected =
-    input.danger.readerChoices.find(
-      (choice) => choice.id === input.readerResponse,
-    ) ?? input.danger.readerChoices[0];
-  const correct =
-    input.danger.readerChoices.find((choice) => choice.correct) ??
-    input.danger.readerChoices[0];
-  const alternate =
-    input.danger.readerChoices.find((choice) => !choice.correct) ??
-    input.danger.readerChoices[0];
-  const wasCorrect = Boolean(selected.correct);
-  const primaryProblem = getPrimaryReaderProblem(input);
-  const strongestCardIndex = getStrongestEvidenceIndex(primaryProblem);
-  const firstStatus: ReaderEvidenceCard["status"] = wasCorrect
-    ? input.readerEase === "yes"
-      ? "Got it"
-      : "Almost"
-    : input.readerEase === "unsure"
-      ? "Missed it"
-      : "Almost";
-  const cards = buildEvidenceCards(
-    primaryProblem,
-    selected.label,
-    correct.label,
-    alternate.label,
-    firstStatus,
+  const problems = input.members.map((member) =>
+    getPrimaryReaderProblem({
+      danger: input.danger,
+      storyChoiceId: input.storyChoiceId,
+      safeActionChoiceId: input.safeActionChoiceId,
+      layoutConsequence: input.layoutConsequence,
+      readerResponse: member.readerResponse,
+      readerEase: member.readerEase,
+      readerReason: member.readerReason,
+    }),
+  );
+  const primaryProblem = pickPrimaryProblem(problems);
+  const cards = input.members.map((member) => buildMemberCard(member, input.danger));
+  const strongestCardIndex = getStrongestEvidenceIndex(cards);
+  const first = input.members[0];
+  const firstChoice = input.danger.readerChoices.find(
+    (item) => item.id === first?.readerResponse,
   );
 
   return {
-    choiceLabel: selected.label,
-    wasCorrect,
-    seconds: input.seconds ?? 1,
+    choiceLabel: firstChoice?.label ?? "",
+    wasCorrect: Boolean(firstChoice?.correct),
+    seconds: first?.seconds ?? 1,
     missedArea:
       primaryProblem === "layout-problem"
         ? input.layoutConsequence === "scroll"
@@ -100,18 +174,12 @@ export function buildReaderEvidence(
             ? "New example"
             : "Nothing",
     layoutConsequence: input.layoutConsequence,
-    ease: input.readerEase,
-    reason: input.readerReason,
+    ease: first?.readerEase ?? "",
+    reason: first?.readerReason ?? "",
     primaryProblem,
     strongestCardIndex,
     cards,
   };
-}
-
-export function getStrongestEvidenceIndex(problem: ReaderProblem) {
-  if (problem === "example-problem") return 0;
-  if (problem === "words-problem" || problem === "layout-problem") return 2;
-  return 0;
 }
 
 export function isDiagnosisSupported(
@@ -124,56 +192,4 @@ export function isDiagnosisSupported(
     diagnosis === evidence.primaryProblem &&
     evidenceCardIndex === evidence.strongestCardIndex
   );
-}
-
-function buildEvidenceCards(
-  problem: ReaderProblem,
-  selected: string,
-  correct: string,
-  alternate: string,
-  firstStatus: ReaderEvidenceCard["status"],
-): ReaderEvidenceCard[] {
-  if (problem === "worked") {
-    return [
-      card(0, selected, "Got it", "Safe step was easy to use."),
-      card(1, correct, "Got it", "Words told us what to do."),
-      card(2, correct, "Got it", "The page helped."),
-    ];
-  }
-
-  if (problem === "words-problem") {
-    return [
-      card(0, selected, firstStatus, "The next step was not clear."),
-      card(1, correct, "Almost", "Words needed a clear action."),
-      card(2, alternate, "Missed it", "The words felt too general."),
-    ];
-  }
-
-  if (problem === "example-problem") {
-    return [
-      card(0, selected, firstStatus, "The new example felt different."),
-      card(1, correct, "Almost", "We had to make a new link."),
-      card(2, alternate, "Missed it", "The story clue did not match."),
-    ];
-  }
-
-  return [
-    card(0, selected, firstStatus, "The safe step was hard to find."),
-    card(1, correct, "Almost", "We saw the story first."),
-    card(2, alternate, "Missed it", "The safe step was not in view."),
-  ];
-}
-
-function card(
-  avatarIndex: number,
-  choiceLabel: string,
-  status: ReaderEvidenceCard["status"],
-  reason: string,
-): ReaderEvidenceCard {
-  return {
-    avatar: READER_AVATARS[avatarIndex],
-    choiceLabel,
-    status,
-    reason,
-  };
 }

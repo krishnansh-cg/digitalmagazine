@@ -19,7 +19,33 @@ function authoredPath(danger, overrides = {}) {
     readerResponse: correctResponse.id,
     readerEase: "yes",
     readerReason: "easy-find",
+    ...overrides,
+  };
+}
+
+function member(danger, overrides = {}) {
+  const correctResponse = danger.readerChoices.find((choice) => choice.correct);
+  return {
+    name: "Reader",
+    avatar: "fox",
+    avatarType: "cartoon",
+    readerResponse: correctResponse.id,
+    readerEase: "yes",
+    readerReason: "easy-find",
     seconds: 4,
+    ...overrides,
+  };
+}
+
+function evidenceInput(danger, overrides = {}) {
+  const clearStory = danger.scenarios.find((choice) => !choice.overlySpecific);
+  const clearAction = danger.safeActions.find((choice) => choice.correct);
+  return {
+    danger,
+    storyChoiceId: clearStory.id,
+    safeActionChoiceId: clearAction.id,
+    layoutConsequence: "clear",
+    members: [member(danger)],
     ...overrides,
   };
 }
@@ -48,11 +74,11 @@ test("authors one short near-transfer challenge for every danger", () => {
 
 test("clear messages create successful reader evidence on every path", () => {
   for (const danger of DANGERS) {
-    const input = authoredPath(danger);
-    const evidence = buildReaderEvidence(input);
+    const members = [member(danger), member(danger), member(danger)];
+    const evidence = buildReaderEvidence(evidenceInput(danger, { members }));
     assert.equal(evidence.primaryProblem, "worked");
     assert.equal(evidence.wasCorrect, true);
-    assert.equal(evidence.cards.length, 3);
+    assert.equal(evidence.cards.length, members.length);
     assert.ok(evidence.cards.every((card) => card.status === "Got it"));
   }
 });
@@ -96,10 +122,14 @@ test("hidden and small safe steps map only to the layout problem", () => {
 test("confused responses still produce one deterministic diagnosis", () => {
   for (const danger of DANGERS) {
     const incorrect = danger.readerChoices.find((choice) => !choice.correct);
-    const input = authoredPath(danger, {
-      readerResponse: incorrect.id,
-      readerEase: "unsure",
-      readerReason: "example-different",
+    const input = evidenceInput(danger, {
+      members: [
+        member(danger, {
+          readerResponse: incorrect.id,
+          readerEase: "unsure",
+          readerReason: "example-different",
+        }),
+      ],
     });
     const first = buildReaderEvidence(input);
     const second = buildReaderEvidence(input);
@@ -113,4 +143,43 @@ test("confused responses still produce one deterministic diagnosis", () => {
       ),
     );
   }
+});
+
+test("primary problem is decided by majority vote across reader team members", () => {
+  const danger = DANGERS[0];
+  const members = [
+    member(danger, { name: "A", readerEase: "confusing", readerReason: "words-unclear" }),
+    member(danger, { name: "B", readerEase: "confusing", readerReason: "words-unclear" }),
+    member(danger, { name: "C", readerEase: "unsure", readerReason: "example-different" }),
+  ];
+  const evidence = buildReaderEvidence(evidenceInput(danger, { members }));
+  assert.equal(evidence.primaryProblem, "words-problem");
+});
+
+test("a tied vote breaks toward the higher-priority problem type", () => {
+  const danger = DANGERS[0];
+  const members = [
+    member(danger, { name: "A", readerEase: "confusing", readerReason: "words-unclear" }),
+    member(danger, { name: "B", readerEase: "unsure", readerReason: "example-different" }),
+  ];
+  const evidence = buildReaderEvidence(evidenceInput(danger, { members }));
+  assert.equal(evidence.primaryProblem, "words-problem");
+});
+
+test("strongestCardIndex points at the first missed card, not always card 0", () => {
+  const danger = DANGERS[0];
+  const incorrectResponse = danger.readerChoices.find((choice) => !choice.correct);
+  const members = [
+    member(danger, { name: "A" }),
+    member(danger, {
+      name: "B",
+      readerResponse: incorrectResponse.id,
+      readerEase: "unsure",
+      readerReason: "hard-find",
+    }),
+    member(danger, { name: "C" }),
+  ];
+  const evidence = buildReaderEvidence(evidenceInput(danger, { members }));
+  assert.equal(evidence.cards[1].status, "Missed it");
+  assert.equal(evidence.strongestCardIndex, 1);
 });

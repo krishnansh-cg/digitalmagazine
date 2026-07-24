@@ -12,15 +12,7 @@ export function CartoonAvatar({
 }) {
   const avatar = CARTOON_AVATARS.find((item) => item.id === avatarId) ?? CARTOON_AVATARS[0];
   return (
-    <span
-      className={`cartoon-avatar cartoon-${size} hair-${avatar.style}`}
-      style={{
-        "--avatar-skin": avatar.skin,
-        "--avatar-hair": avatar.hair,
-        "--avatar-shirt": avatar.shirt,
-      } as React.CSSProperties}
-      aria-hidden="true"
-    >
+    <span className={`cartoon-avatar cartoon-${size}`} aria-hidden="true">
       <img
         className="cartoon-avatar-art"
         src={ASSET_PATHS.avatars[avatar.id as keyof typeof ASSET_PATHS.avatars]}
@@ -29,20 +21,7 @@ export function CartoonAvatar({
         height="256"
         loading="lazy"
         decoding="async"
-        onError={(event) => {
-          event.currentTarget.hidden = true;
-        }}
       />
-      <i className="cartoon-neck" />
-      <i className="cartoon-shirt" />
-      <i className="cartoon-ear ear-left" />
-      <i className="cartoon-ear ear-right" />
-      <i className="cartoon-head">
-        <i className="cartoon-hair" />
-        <i className="cartoon-eye eye-left" />
-        <i className="cartoon-eye eye-right" />
-        <i className="cartoon-smile" />
-      </i>
     </span>
   );
 }

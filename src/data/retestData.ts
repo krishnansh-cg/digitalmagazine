@@ -102,9 +102,9 @@ export const REFLECTION_PARTS = {
     { id: "layout", label: "the layout", icon: "◫" },
   ],
   because: [
-    { id: "words", label: "did not know what to do", icon: "💬" },
-    { id: "example", label: "thought it worked only in one story", icon: "🔄" },
-    { id: "layout", label: "could not find the safe step", icon: "◫" },
+    { id: "words", label: "had no clear step", icon: "💬" },
+    { id: "example", label: "thought it fit one story", icon: "🔄" },
+    { id: "layout", label: "missed the safe step", icon: "◫" },
   ],
   after: [
     { id: "words", label: "more readers chose the safe action", icon: "✓" },
