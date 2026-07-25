@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   } catch {
     // Keep the production fallback for malformed proxy headers.
   }
-  const socialImage = `${origin}/og.png`;
+  const socialImage = `${origin}/og.jpg`;
 
   return {
     title,
